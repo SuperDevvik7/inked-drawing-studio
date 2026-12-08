@@ -270,6 +270,25 @@ dialog img{max-width:100%;max-height:84vh;display:block;border-radius:6px}
 dialog .cap{display:flex;justify-content:space-between;align-items:center;gap:16px;color:#fff;margin-top:10px;font-size:15px}
 dialog .btn{background:#fff}
 
+/* practice sheets */
+.sheets{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px;margin-top:4px}
+.sheet{border:1.5px solid var(--ink);border-radius:10px;background:var(--paper-raise);overflow:hidden;display:flex;flex-direction:column;scroll-margin-top:24px}
+.sheet-prev{all:unset;display:block;cursor:zoom-in;background:#fff;border-bottom:1.5px dashed var(--blue);aspect-ratio:2732/2048}
+.sheet-prev canvas{display:block;width:100%;height:100%}
+.sheet-prev:focus-visible{outline:2px dashed var(--blue-ink);outline-offset:-4px}
+.sheet-body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:5px;flex:1}
+.sheet-wk{font-size:13.5px;color:var(--ink-3);font-weight:600}
+.sheet-why{font-size:15px;color:var(--ink-2);line-height:1.45;flex:1}
+.sheet-body .btn{margin-top:10px;align-self:flex-start}
+.howto{margin-top:28px;max-width:760px;border:1.5px dashed var(--blue-line);border-radius:10px;padding:18px 22px;background:var(--paper-raise)}
+.howto ol{margin:10px 0 0;padding-left:22px;color:var(--ink-2);font-size:15.5px}
+.howto li{margin:6px 0;padding-left:4px}
+.howto li::marker{font-family:var(--hand);font-weight:700;color:var(--blue-ink)}
+.howto b{color:var(--ink)}
+.sheet-chip{display:inline-flex;align-items:center;gap:5px;border-color:var(--blue-line)}
+.sheet-chip svg{width:15px;height:15px;color:var(--blue-ink)}
+dialog img{background:#fff}
+
 @media (min-width:1100px) and (max-width:1279px){
   :root{--rail:220px;--margin:264px}
   main{padding:40px 32px 72px}
@@ -306,6 +325,9 @@ dialog .btn{background:#fff}
   .wkcard .n b{display:inline;font-size:32px;margin:0 8px 0 6px}
   .wkcard{scroll-margin-top:84px}
   .compare{gap:12px}
+  .sheets{grid-template-columns:1fr}
+  .sheet{scroll-margin-top:84px}
+  .howto{padding:16px 18px}
   .toolbar{position:static}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -324,6 +346,7 @@ dialog .btn{background:#fff}
   <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 15.5V4.5M7 9l5-5 5 5M5 20h14"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-sheet" viewBox="0 0 24 24"><path d="M6 3.5h9l3.5 3.5v13.5H6z"/><ellipse cx="12" cy="13.5" rx="3.6" ry="2.4" stroke-dasharray="2 1.6"/></symbol>
   <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol>
 </svg>
 
@@ -363,7 +386,7 @@ const PHASES=[
 ];
 const WEEKS=[
  {n:1,p:0,title:"Lines and the head",study:"StreamLine at 20–40% on your inking brush. A page of tapered strokes and ellipses daily. The Loomis head: 30 quick heads a day at mixed angles. Anime face proportions: eyes on the halfway line, jaw shape.",apply:"Anime heads in 3/4 view, looking up and looking down. No front views this week.",output:"150+ heads",
-  tasks:[["study","Set StreamLine to 20–40% on your inking brush","Brush Studio → Stroke properties"],["study","A page of tapered strokes and ellipses, every day","QuickShape off. Ghost each stroke before you commit"],["study","30 Loomis heads a day, mixed angles","Sphere, cut the sides, add the jaw"],["study","Anime face proportions","Eyes on the halfway line, small nose, defined jaw"],["apply","Heads in 3/4, looking up, looking down","No front views this week"],["weekend","Saturday: master study of one artformity face","Sketch, then clean lineart with weight variation"],["weekend","Sunday: three heads, each at a different angle","Compare with your day-1 drawing"]],
+  tasks:[["study","Set StreamLine to 20–40% on your inking brush","Brush Studio → Stroke properties"],["study","A page of tapered strokes and ellipses, every day","QuickShape off. Use the Ghosted lines and Ellipses sheets"],["study","30 Loomis heads a day, mixed angles","Sphere, cut the sides, add the jaw"],["study","Anime face proportions","Eyes on the halfway line, small nose, defined jaw"],["apply","Heads in 3/4, looking up, looking down","No front views this week"],["weekend","Saturday: master study of one artformity face","Sketch, then clean lineart with weight variation"],["weekend","Sunday: three heads, each at a different angle","Compare with your day-1 drawing"]],
   guides:["pc-streamline","pc-quickshape","pc-gestures","drawabox","proko","b-loomis-head","crilley"]},
  {n:2,p:0,title:"Neck, shoulders, torso",study:"The neck's side muscle (sternocleidomastoid), the trapezius, the collarbones. The torso as a box or bean that twists.",apply:"Bust portraits where the head turns one way and the shoulders the other. Redraw your Hinata bust.",output:"Fixes the 'neck as a tube' problem",
   tasks:[["study","Draw the neck muscles, trapezius and collarbones, 10 times each","Posemaniacs or Proko for reference"],["study","20 torsos a day as a box or bean","Twist and bend them"],["apply","Busts with head and shoulders turned differently","At least 3 a day"],["apply","Redraw your Hinata bust with a real neck and shoulders","Put it next to the old one"],["weekend","Saturday: master study of a half-body piece","Focus on how the neck meets the shoulders"],["weekend","Sunday: an original bust from imagination","Pose reference allowed, no tracing"]],
@@ -520,8 +543,230 @@ function sessionFor(date){const wd=parse(date).getDay();
   return[{b:"Warm-up",m:20,d:"Gestures: 10 × 30s, 5 × 1 min."},{b:"Study",m:70,d:"Learn and drill this week's topic."},{b:"Apply",m:80,d:"One drawing that uses it, no tracing."},{b:"Review",m:10,d:"Name the biggest gap."}]}
 const construct=`<svg class="construct" viewBox="0 0 560 170" aria-hidden="true"><ellipse cx="74" cy="78" rx="52" ry="58" transform="rotate(-12 74 78)"/><path d="M24 70c30 12 70 16 104 4"/><path d="M78 20c-10 40-10 84 6 118"/><path d="M8 132h548"/><path d="M8 40h300" stroke-dasharray="4 5"/><path d="M196 8v150" stroke-dasharray="4 5"/><path d="M470 22l-8 120"/></svg>`;
 
+/* ---------- practice sheets ---------- */
+const SW=2732,SHH=2048,MX=110,TOP=280,BOT=SHH-90,D2R=Math.PI/180;
+const BL="#6EC1E4",BLF="rgba(110,193,228,.55)",BLH="rgba(110,193,228,.4)",INKC="#16181C",T2="#5E6873";
+function rng(seed){let a=2166136261;for(const ch of seed)a=Math.imul(a^ch.charCodeAt(0),16777619)>>>0;return()=>{a=a+0x6D2B79F5>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+const sym=r=>r()*2-1;
+function grid(cols,rows,{x0=MX,y0=TOP,x1=SW-MX,y1=BOT,gx=36,gy=36}={}){const w=(x1-x0-gx*(cols-1))/cols,h=(y1-y0-gy*(rows-1))/rows,o=[];for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const x=x0+c*(w+gx),y=y0+r*(h+gy);o.push({x,y,w,h,cx:x+w/2,cy:y+h/2,r,c})}return o}
+function pen(ctx,scale){const mw=1.2/scale;const P={ctx,
+  s(c,w,d){ctx.strokeStyle=c;ctx.lineWidth=Math.max(w,mw);ctx.setLineDash(d||[]);ctx.lineCap="round";ctx.lineJoin="round"},
+  line(a,b,c2,d2,c=BL,w=3,d){ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c2,d2);P.s(c,w,d);ctx.stroke()},
+  poly(p,c=BL,w=3,d,close){if(p.length<2)return;ctx.beginPath();ctx.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++)ctx.lineTo(p[i][0],p[i][1]);if(close)ctx.closePath();P.s(c,w,d);ctx.stroke()},
+  ell(x,y,rx,ry,rot=0,c=BL,w=3,d,a0=0,a1=Math.PI*2){ctx.beginPath();ctx.ellipse(x,y,Math.max(.1,Math.abs(rx)),Math.max(.1,Math.abs(ry)),rot,a0,a1);P.s(c,w,d);ctx.stroke()},
+  rect(x,y,w,h,c=BL,lw=3,d,r=0){ctx.beginPath();if(r&&ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h);P.s(c,lw,d);ctx.stroke()},
+  fill(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)},
+  dot(x,y,r,c=BL,hollow){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);if(hollow){P.s(c,3.2);ctx.stroke()}else{ctx.fillStyle=c;ctx.fill()}},
+  text(t,x,y,{size=28,weight=500,c=T2,align="left",hand=false}={}){ctx.font=`${weight} ${size}px ${hand?"Kalam, cursive":'"Bricolage Grotesque", sans-serif'}`;ctx.fillStyle=c;ctx.textAlign=align;ctx.textBaseline="alphabetic";ctx.fillText(t,x,y)},
+  arrow(x1,y1,x2,y2,c=INKC,w=5){P.line(x1,y1,x2,y2,c,w);const a=Math.atan2(y2-y1,x2-x1),L=30;P.poly([[x2-L*Math.cos(a-.45),y2-L*Math.sin(a-.45)],[x2,y2],[x2-L*Math.cos(a+.45),y2-L*Math.sin(a+.45)]],c,w)},
+  clip(x,y,w,h,fn){ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();fn();ctx.restore()}};return P}
+/* 3D: x right, y up, z toward you. Positive pitch tips the front down, so you see the top. */
+function rot3([x,y,z],[yw,pt,rl=0]){let c=Math.cos(yw),s=Math.sin(yw);[x,z]=[x*c+z*s,-x*s+z*c];c=Math.cos(pt);s=Math.sin(pt);[y,z]=[y*c-z*s,y*s+z*c];c=Math.cos(rl);s=Math.sin(rl);[x,y]=[x*c-y*s,x*s+y*c];return[x,y,z]}
+const norm=v=>{const l=Math.hypot(...v);return v.map(a=>a/l)};
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+function curve3(P,cx,cy,f,{c=BL,w=3,hid=BLH,hw=2.4,hd=[4,12],showHidden=true,dash}={}){const N=120;let run=[],pv=null;const out=v=>{if(run.length>1&&(v||showHidden))P.poly(run,v?c:hid,v?w:hw,v?dash:hd)};for(let i=0;i<=N;i++){const p=f(i/N*Math.PI*2),v=p[2]>=-.001,q=[cx+p[0],cy-p[1]];if(pv!==null&&v!==pv){run.push(q);out(pv);run=[q]}else run.push(q);pv=v}out(pv)}
+function loomis(P,cx,cy,r,ang,{chin=true,hair=false}={}){
+  const R=v=>rot3(v,ang),S=p=>[cx+p[0],cy-p[1]];
+  P.ell(cx,cy,r,r,0,BL,3.4);
+  curve3(P,cx,cy,a=>R([0,r*Math.cos(a),r*Math.sin(a)]));
+  curve3(P,cx,cy,a=>R([r*Math.cos(a),0,r*Math.sin(a)]));
+  const side=R([1,0,0])[2]>=0?1:-1;
+  curve3(P,cx,cy,a=>R([side*.66*r,.75*r*Math.cos(a),.75*r*Math.sin(a)]),{w:2.8});
+  if(hair){const n=norm([0,1,-.55]),d=.35,e2=[0,n[2],-n[1]],k=Math.sqrt(1-d*d);curve3(P,cx,cy,a=>R([0,1,2].map(i=>r*(d*n[i]+k*(Math.cos(a)*[1,0,0][i]+Math.sin(a)*e2[i])))),{w:3,dash:[14,11],showHidden:false})}
+  if(chin){const nose=R([0,-.75*r,.66*r]),ch=R([0,-1.45*r,.5*r]),jaw=R([side*.66*r,-.75*r,0]);
+    P.poly([S(nose),S(ch)],BL,2.8,[10,10]);P.poly([S(jaw),S(ch)],BL,2.8,[10,10]);
+    [R([0,.75*r,.66*r]),R([0,0,r]),nose].forEach(p=>{if(p[2]>0){const s=S(p);P.dot(s[0],s[1],7)}});const s=S(ch);P.dot(s[0],s[1],8)}
+}
+const BV=[...Array(8)].map((_,i)=>[(i&4)?1:-1,(i&2)?1:-1,(i&1)?1:-1]);
+const BF=[[[0,1,3,2],[-1,0,0]],[[4,5,7,6],[1,0,0]],[[0,1,5,4],[0,-1,0]],[[2,3,7,6],[0,1,0]],[[0,2,6,4],[0,0,-1]],[[1,3,7,5],[0,0,1]]];
+function box3(P,cx,cy,[w,h,d],ang,{c=BL,lw=3.2}={}){
+  const V=BV.map(([x,y,z])=>rot3([x*w/2,y*h/2,z*d/2],ang)),front=BF.map(f=>rot3(f[1],ang)[2]>1e-6);
+  for(let i=0;i<8;i++)for(let j=i+1;j<8;j++){const x=i^j;if(x&(x-1))continue;
+    const vis=BF.some((f,k)=>front[k]&&f[0].includes(i)&&f[0].includes(j)),a=V[i],b=V[j];
+    if(vis)P.line(cx+a[0],cy-a[1],cx+b[0],cy-b[1],c,lw);else P.line(cx+a[0],cy-a[1],cx+b[0],cy-b[1],BLH,2.4,[4,12])}
+}
+function tube(P,x1,y1,x2,y2,r){const a=Math.atan2(y2-y1,x2-x1),nx=-Math.sin(a)*r,ny=Math.cos(a)*r;P.line(x1+nx,y1+ny,x2+nx,y2+ny);P.line(x1-nx,y1-ny,x2-nx,y2-ny);P.ell(x1,y1,r*.35,r,a);P.ell(x2,y2,r*.35,r,a)}
+function terminator(P,cx,cy,r,L){const l=norm(L),u=norm(cross(l,[0,0,1])),v=cross(l,u);curve3(P,cx,cy,a=>[0,1,2].map(i=>r*(Math.cos(a)*u[i]+Math.sin(a)*v[i])),{w:3,dash:[14,11],showHidden:false})}
+function cyl(P,cx,cy,R){const rx=R*.8,ry=R*.28;P.ell(cx,cy-R,rx,ry);P.line(cx-rx,cy-R,cx-rx,cy+R);P.line(cx+rx,cy-R,cx+rx,cy+R);P.ell(cx,cy+R,rx,ry,0,BL,3,null,0,Math.PI);P.ell(cx,cy+R,rx,ry,0,BLH,2.4,[4,12],Math.PI,Math.PI*2)}
+function cone(P,cx,cy,R){const rx=R*.8,ry=R*.28;P.line(cx,cy-R*1.15,cx-rx,cy+R);P.line(cx,cy-R*1.15,cx+rx,cy+R);P.ell(cx,cy+R,rx,ry,0,BL,3,null,0,Math.PI);P.ell(cx,cy+R,rx,ry,0,BLH,2.4,[4,12],Math.PI,Math.PI*2)}
+function forms(P,xs,cy,R,L){
+  P.ell(xs[0],cy,R,R);if(L)terminator(P,xs[0],cy,R,L);
+  cyl(P,xs[1],cy,R*.9);
+  box3(P,xs[2],cy,[1.25*R,1.25*R,1.25*R],[35*D2R,24*D2R,0]);
+  if(xs[3]!==undefined)cone(P,xs[3],cy,R*.9);
+  if(xs[4]!==undefined)P.ell(xs[4],cy,R*.78,R)
+}
+const HANDS=["Fist","Open palm","Pointing","Holding a cup","Relaxed, hanging","Grabbing a sleeve","Peace sign","Pinching","Palm up, offering","Back of the hand","Thumbs up","Holding a pen","Hand on hip","Clawed, tense","Your choice"];
+const SWATCH=[["Skin","#F2C9A8"],["Dark hair","#3A2E3F"],["Blonde hair","#E8C877"],["Red jacket","#C8433A"],["Navy uniform","#2F3E66"],["White shirt","#F3F2EE"]];
+const SHEETS=[
+ {id:"lines",t:"Ghosted lines",wk:[1,2],warm:true,daily:true,tag:"Weeks 1–2 · warm-up",
+  why:"Confident, tapered strokes from the shoulder instead of short scratchy ones.",
+  how:"Hollow dot to solid dot. Ghost the motion 3 times, then one stroke, tapered at both ends. Trace the dashed ones first.",
+  draw(P,rnd){const segs=[],x0=MX+20,x1=SW-MX-20,y0=TOP+20,y1=BOT-20,G=80,G2=G*G;
+   const pts=s=>{const o=[];for(let i=0;i<=10;i++)o.push([s[0]+(s[2]-s[0])*i/10,s[1]+(s[3]-s[1])*i/10]);return o};
+   for(let k=0;k<6000&&segs.length<44;k++){const L=200+rnd()*420,a=rnd()*Math.PI,cx=x0+rnd()*(x1-x0),cy=y0+rnd()*(y1-y0),dx=Math.cos(a)*L/2,dy=Math.sin(a)*L/2,s=[cx-dx,cy-dy,cx+dx,cy+dy];
+    if(Math.min(s[0],s[2])<x0||Math.max(s[0],s[2])>x1||Math.min(s[1],s[3])<y0||Math.max(s[1],s[3])>y1)continue;
+    const bb=[Math.min(s[0],s[2])-G,Math.max(s[0],s[2])+G,Math.min(s[1],s[3])-G,Math.max(s[1],s[3])+G],ps=pts(s);
+    if(segs.some(t=>{if(Math.max(t[0],t[2])<bb[0]||Math.min(t[0],t[2])>bb[1]||Math.max(t[1],t[3])<bb[2]||Math.min(t[1],t[3])>bb[3])return false;const pt=pts(t);return ps.some(p=>pt.some(q=>(p[0]-q[0])**2+(p[1]-q[1])**2<G2))}))continue;
+    segs.push(rnd()<.5?s:[s[2],s[3],s[0],s[1]])}
+   segs.forEach((s,i)=>{if(i<8)P.line(s[0],s[1],s[2],s[3],BLF,3,[16,14]);P.dot(s[0],s[1],12,BL,true);P.dot(s[2],s[3],10,BL)})}},
+ {id:"ellipses",t:"Ellipses in boxes",wk:[1,2],warm:true,daily:true,tag:"Weeks 1–2 · warm-up",
+  why:"Clean ellipses at every angle: the base of heads, eyes, cylinders and perspective.",
+  how:"Top row: trace the dashed ellipses twice. Then fill every box: touch all four sides and go round 2–3 times.",
+  draw(P,rnd){const degs=[15,30,45,60,75,90];grid(6,4,{gx:44,gy:44}).forEach(c=>{const s=Math.min(c.w,c.h)*.42;let deg=degs[c.c],rot=0;if(c.r>=2){deg=15+Math.round(rnd()*70);rot=sym(rnd)*60*D2R}
+   const rx=s,ry=s*Math.sin(deg*D2R),ctx=P.ctx;ctx.save();ctx.translate(c.cx,c.cy);ctx.rotate(rot);
+   P.rect(-rx,-ry,2*rx,2*ry,BLF,2.8);P.line(0,-ry-20,0,ry+20,BLH,2.4,[10,10]);P.line(-rx-20,0,rx+20,0,BLH,2.4,[10,10]);
+   if(c.r===0)P.ell(0,0,rx,ry,0,BL,3.2,[14,12]);ctx.restore();if(c.r<2)P.text(deg+"°",c.x+4,c.y+c.h-2,{size:24})})}},
+ {id:"heads",t:"Loomis head angles",wk:[1,2],tag:"Weeks 1–2",
+  why:"Twelve head angles with the centre line, brow line and side plane already placed. No front views.",
+  how:"Flatten the side, drop the jaw to the chin dot, then place hairline, brow and nose on the dots along the centre line.",
+  draw(P){const A=[[35,0,"3/4 right"],[-35,0,"3/4 left"],[60,0,"Turned right"],[-60,0,"Turned left"],[30,-25,"3/4 right, looking up"],[-30,-25,"3/4 left, looking up"],[30,25,"3/4 right, looking down"],[-30,25,"3/4 left, looking down"],[90,0,"Profile right"],[-90,0,"Profile left"],[45,-12,"3/4 right, chin up"],[-20,32,"Slight turn, seen from above"]];
+   grid(4,3,{gx:40,gy:30}).forEach((c,i)=>{const[y,p,l]=A[i],r=Math.min(c.w*.3,c.h*.27);loomis(P,c.cx,c.cy-r*.4,r,[y*D2R,p*D2R,0]);P.text(l,c.x+6,c.y+c.h-4,{size:24})})}},
+ {id:"torso",t:"Ribcage and pelvis twists",wk:[2],daily:true,tag:"Week 2",
+  why:"The torso as two boxes that turn against each other, so busts stop looking stiff.",
+  how:"Wrap a ribcage egg around the top box and a pelvis bowl around the bottom one. Connect them with the obliques.",
+  draw(P,rnd){grid(4,2,{gx:40,gy:40}).forEach(c=>{const u=Math.min(c.h/3.5,c.w/2.4),a1=[sym(rnd)*55*D2R,sym(rnd)*18*D2R,sym(rnd)*14*D2R],a2=[a1[0]+sym(rnd)*35*D2R,a1[1]*.5,-a1[2]*.8+sym(rnd)*8*D2R];
+   const tx=c.cx,ty=c.cy-.62*u,px=c.cx+sym(rnd)*.15*u,py=c.cy+.92*u;
+   box3(P,tx,ty,[u,1.15*u,.7*u],a1);box3(P,px,py,[.95*u,.6*u,.65*u],a2);
+   const a=rot3([0,-.575*u,0],a1),b=rot3([0,.3*u,0],a2),n=rot3([0,.575*u,0],a1);
+   P.line(tx+a[0],ty-a[1],px+b[0],py-b[1],BL,3,[12,10]);P.line(tx+n[0],ty-n[1],tx+n[0]*1.2,ty-n[1]-.42*u,BLF,3,[12,10])})}},
+ {id:"proportions",t:"7.5-head figures",wk:[3],tag:"Week 3",
+  why:"Anime proportions with every landmark marked, so heads and legs land at the right size.",
+  how:"One mannequin per column. Hit each landmark line: chin, shoulders, chest, navel, crotch, knees, feet.",
+  draw(P){const y0=TOP+30,y1=BOT-70,u=(y1-y0)/7.5,cx0=MX+330,cw=(SW-MX-cx0)/6;
+   for(let k=0;k<=7.5;k+=.5){const y=y0+k*u,int=Number.isInteger(k);P.line(cx0-10,y,SW-MX,y,int?BLF:BLH,int?2.6:2,int?null:[6,12]);if(int)P.text(String(k),cx0-30,y+9,{size:24,align:"right"})}
+   [[0,"Top of head"],[1,"Chin"],[1.4,"Shoulders"],[2,"Chest"],[3,"Navel"],[3.75,"Crotch"],[4.6,"Fingertips"],[5.5,"Knees"],[7.5,"Feet"]].forEach(([k,l])=>{const y=y0+k*u;P.text(l,MX,y+9,{size:26,weight:600,c:INKC});if(!Number.isInteger(k))P.line(cx0-10,y,SW-MX,y,BL,2.6)});
+   ["Front","3/4","Side","Back","Walking","Action pose"].forEach((l,i)=>{const x=cx0+cw*(i+.5);P.line(x,y0,x,y1,BLH,2,[10,12]);P.ell(x,y0+u/2,u*.36,u/2,0,BL,3);P.text(l,x,y1+52,{size:26,align:"center"})})}},
+ {id:"gesture",t:"Gesture frames",wk:[3],warm:true,tag:"Week 3 on · warm-up",
+  why:"Ten 30-second frames and five 1-minute frames: the daily warm-up on one page.",
+  how:"One pose per frame from Line of Action. The line of action first, then the masses. Stop when the timer does.",
+  draw(P){const mid=TOP+(BOT-TOP)*.56;[...grid(5,2,{y1:mid,gx:30,gy:30}).map(c=>[c,"30s"]),...grid(5,1,{y0:mid+40,gx:30}).map(c=>[c,"1 min"])].forEach(([c,l],i)=>{P.rect(c.x,c.y,c.w,c.h,BLF,2.8,null,16);P.text(`${i+1} · ${l}`,c.x+18,c.y+40,{size:26})})}},
+ {id:"hands",t:"Hands on a box",wk:[4],daily:true,tag:"Week 4",
+  why:"Fifteen palm boxes at random angles, each with a hand pose to build.",
+  how:"The box is the palm. Add the thumb wedge, then the fingers as cylinders along the dashed direction.",
+  draw(P,rnd){grid(5,3,{gx:36,gy:30}).forEach((c,i)=>{P.rect(c.x,c.y,c.w,c.h,BLH,2,null,18);const u=Math.min(c.w,c.h)*.34,ang=[sym(rnd)*70*D2R,sym(rnd)*40*D2R,sym(rnd)*60*D2R],cy=c.cy-16;
+   box3(P,c.cx,cy,[u,u*1.05,u*.34],ang);const t=rot3([0,u*.525,0],ang),t2=rot3([0,u*1.2,0],ang);P.line(c.cx+t[0],cy-t[1],c.cx+t2[0],cy-t2[1],BLF,3,[10,10]);
+   P.text(HANDS[i],c.x+16,c.y+c.h-16,{size:24})})}},
+ {id:"folds",t:"The seven folds",wk:[4],tag:"Week 4",
+  why:"One frame per fold type, each with the pin, tube or edge that causes it.",
+  how:"Draw the fabric around the blue shape in each frame. Tension points first, then the folds between them.",
+  draw(P){const F=[["Pipe","Hangs from one straight edge"],["Zigzag","Bunched along a tube"],["Spiral","Wraps around a tube, like a sleeve"],["Half-lock","Where a tube bends: elbow, knee"],["Diaper","Sags between two pins"],["Drop","Falls from one pin"],["Inert","Lies on the floor"],["Your choice","Any fold from a reference"]];
+   grid(4,2,{gx:40,gy:40}).forEach((c,i)=>{P.rect(c.x,c.y,c.w,c.h,BLH,2,null,18);P.text(F[i][0],c.x+22,c.y+50,{size:34,weight:700,c:INKC});P.text(F[i][1],c.x+22,c.y+88,{size:24});
+    const x=c.cx,y=c.cy+40,w=c.w,h=c.h;
+    if(i===0)P.line(x-w*.32,y-h*.24,x+w*.32,y-h*.24,BL,4);
+    if(i===1)tube(P,x-w*.34,y,x+w*.34,y,h*.13);
+    if(i===2)tube(P,x-w*.24,y+h*.2,x+w*.24,y-h*.18,h*.1);
+    if(i===3){tube(P,x-w*.3,y-h*.15,x,y+h*.12,h*.09);tube(P,x,y+h*.12,x+w*.3,y-h*.12,h*.09)}
+    if(i===4){P.dot(x-w*.3,y-h*.2,11);P.dot(x+w*.3,y-h*.2,11)}
+    if(i===5)P.dot(x,y-h*.24,11);
+    if(i===6)P.line(x-w*.38,y+h*.25,x+w*.38,y+h*.25,BL,3.4)})}},
+ {id:"values",t:"Value scale and forms",wk:[5],tag:"Week 5",
+  why:"Learn to see nine steps of gray, then put one light on the five basic forms.",
+  how:"Match the nine grays by eye in the dashed boxes. Then shade each form with the light from the arrow. Grayscale only.",
+  draw(P){const n=9,bw=230,bh=140,gap=(SW-2*MX-n*bw)/(n-1),r1=TOP+20,r2=r1+bh+26;
+   for(let i=0;i<n;i++){const x=MX+i*(bw+gap),v=Math.round(255*(1-i/(n-1)));P.fill(x,r1,bw,bh,`rgb(${v},${v},${v})`);P.rect(x,r1,bw,bh,BLF,2);P.rect(x,r2,bw,bh,BL,3,[12,10]);P.text(String(i+1),x+bw/2,r2+bh+40,{size:24,align:"center"})}
+   const cy=1450,R=215,xs=[0,1,2,3,4].map(i=>MX+520+i*((SW-MX-260)-(MX+520))/4);
+   P.arrow(MX+30,960,MX+260,1190);P.text("Light",MX+30,936,{size:40,hand:true,c:INKC});
+   forms(P,xs,cy,R,[-1,1,.7]);P.line(MX+340,cy+R+90,SW-MX,cy+R+90,BLF,2.6);
+   ["Sphere","Cylinder","Box","Cone","Egg (the head)"].forEach((l,i)=>P.text(l,xs[i],cy+R+150,{size:26,align:"center"}))}},
+ {id:"celshade",t:"Two-tone light",wk:[5,6,8],tag:"Weeks 5, 6, 8",
+  why:"The same forms under three lights. One hard shadow shape per form.",
+  how:"Flats first, then one Multiply layer clipped on top. One shadow shape per form, following each row's light.",
+  draw(P){const rows=[[[-1,1,.8],"Top left"],[[1,.15,.25],"From the right"],[[.35,.6,-1],"From behind: rim light only"]],rh=(BOT-TOP)/3;
+   rows.forEach(([L,l],i)=>{const cy=TOP+rh*(i+.5)+10,R=Math.min(150,rh*.3),xs=[0,1,2,3].map(k=>MX+620+k*((SW-MX-180)-(MX+620))/3);
+    P.text(l,MX,cy-130,{size:30,weight:650,c:INKC});const dx=-L[0],dy=L[1],m=Math.hypot(dx,dy)||1;P.arrow(MX+170-dx/m*100,cy+40-dy/m*100,MX+170+dx/m*100,cy+40+dy/m*100);
+    P.ell(xs[0],cy,R,R);terminator(P,xs[0],cy,R,L);cyl(P,xs[1],cy,R*.85);box3(P,xs[2],cy,[1.2*R,1.2*R,1.2*R],[35*D2R,24*D2R,0]);P.ell(xs[3],cy,R*.78,R);
+    if(i<2)P.line(MX,TOP+rh*(i+1)+10,SW-MX,TOP+rh*(i+1)+10,BLH,2,[6,12])})}},
+ {id:"colour",t:"Hue-shift swatches",wk:[6,8],tag:"Weeks 6, 8",
+  why:"Shadows and lights that are tinted, not just darker or lighter versions of the base.",
+  how:"Colour-pick the base. Shadows: darker and shifted toward purple or blue. Lights: warmer. Then shade the sphere.",
+  draw(P){const lx=MX+300,cols=["Base","Shadow","Deep shadow","Light","Rim light","Try it"],gx=36,gy=24,cw=(SW-MX-lx-gx*5)/6,y0=TOP+60,rh=(BOT-y0-gy*5)/6;
+   cols.forEach((l,i)=>P.text(l,lx+i*(cw+gx),TOP+30,{size:26,weight:600,c:INKC}));
+   SWATCH.forEach(([n,hex],r)=>{const y=y0+r*(rh+gy);P.text(n,MX,y+rh/2+10,{size:28,weight:600,c:INKC});
+    cols.forEach((_,i)=>{const x=lx+i*(cw+gx);if(i===0){P.fill(x,y,cw,rh,hex);P.rect(x,y,cw,rh,BLF,2)}else if(i<5)P.rect(x,y,cw,rh,BL,3,[12,10]);else P.ell(x+cw/2,y+rh/2,rh*.42,rh*.42)})})}},
+ {id:"eyes",t:"Eyes and hair clumps",wk:[7],tag:"Week 7",
+  why:"Eye boxes at six angles, and four heads with the hairline placed.",
+  how:"Eyes: iris gradient, dark top band, two highlights. Hair: 5–7 big clumps first, strands last.",
+  draw(P){const E=[["Front, left eye",1,0],["Front, right eye",1,0],["3/4, near eye",1,0],["3/4, far eye",.62,0],["Looking up",1,-1],["Smiling, closed",1,2]];
+   grid(6,1,{y1:TOP+520,gx:30}).forEach((c,i)=>{const[l,f,mode]=E[i];P.rect(c.x,c.y,c.w,c.h,BLH,2,null,16);const w=c.w*.62*f,h=c.w*.62*.42,y=c.cy-10;
+    P.line(c.x+20,y,c.x+c.w-20,y,BLH,2,[10,10]);P.rect(c.cx-w/2,y-h/2,w,h,BLF,2.6);P.line(c.cx,y-h/2-20,c.cx,y+h/2+20,BLH,2,[8,10]);
+    if(mode===-1)P.ell(c.cx,y-h*.18,h*.36,h*.36,0,BL,2.6,[10,8]);if(mode===2)P.ell(c.cx,y+h*.1,w*.42,h*.3,0,BL,2.6,[10,8],Math.PI,Math.PI*2);
+    P.text(l,c.x+16,c.y+c.h-16,{size:24})});
+   P.text("Hair: the dashed line is the hairline",MX,TOP+600,{size:26,weight:600,c:INKC});
+   const A=[[30,0],[-40,-10],[20,18],[-15,-5]];grid(4,1,{y0:TOP+640,gx:40}).forEach((c,i)=>{const r=Math.min(c.w*.3,c.h*.3);loomis(P,c.cx,c.cy-r*.25,r,[A[i][0]*D2R,A[i][1]*D2R,0],{hair:true})})}},
+ {id:"perspective",t:"Boxes in perspective",wk:[9],daily:true,tag:"Week 9",
+  why:"1-point and 2-point grids with the starting faces and edges placed for you.",
+  how:"Build a box from every blue face and edge, using the lines from the vanishing points. Then turn two into a seat and steps.",
+  draw(P,rnd){const y0=TOP,y1=BOT,h=y1-y0,x0=MX,lw=760,xb=x0+lw+60,x1=SW-MX,w2=x1-xb;
+   P.rect(x0,y0,lw,h,BLF,2.6);P.text("1-point",x0+20,y0+44,{size:28,weight:650,c:INKC});
+   const hy=y0+h*.45,vx=x0+lw/2;P.clip(x0,y0,lw,h,()=>{for(let a=0;a<360;a+=10){const t=a*D2R;P.line(vx,hy,vx+Math.cos(t)*2200,hy+Math.sin(t)*2200,BLH,2)}});P.line(x0,hy,x0+lw,hy,BL,3);P.dot(vx,hy,10,INKC);
+   [[.17,.16],[.62,.12],[.12,.66],[.64,.7],[.38,.86]].forEach(([fx,fy])=>{const s=90+rnd()*70;P.rect(x0+fx*lw,y0+fy*h,s*(1+rnd()*.5),s,BL,4)});
+   P.rect(xb,y0,w2,h,BLF,2.6);P.text("2-point",xb+20,y0+44,{size:28,weight:650,c:INKC});
+   const hy2=y0+h*.42,L=[xb+30,hy2],Rv=[x1-30,hy2];
+   P.clip(xb,y0,w2,h,()=>{for(let a=-40;a<=40;a+=3){const t=a*D2R;P.line(L[0],L[1],L[0]+Math.cos(t)*3200,L[1]+Math.sin(t)*3200,BLH,2);P.line(Rv[0],Rv[1],Rv[0]-Math.cos(t)*3200,Rv[1]+Math.sin(t)*3200,BLH,2)}});
+   P.line(xb,hy2,x1,hy2,BL,3);P.dot(L[0],L[1],10,INKC);P.dot(Rv[0],Rv[1],10,INKC);
+   for(let k=0;k<7;k++){const x=xb+w2*(k+1)/8+sym(rnd)*w2*.03,len=160+rnd()*220,c=hy2-420+rnd()*980;P.line(x,Math.max(y0+90,c-len/2),x,Math.min(y1-30,c+len/2),BL,4.5)}}},
+ {id:"thumbs",t:"Thumbnail frames",wk:[10,12],tag:"Weeks 10, 12",
+  why:"Ten 4:5 frames, Instagram's portrait shape, and a three-value key to pick from.",
+  how:"Five minutes per frame. Use only the three grays from the key. Big shapes, no detail.",
+  draw(P){[["Light","#E4E4E4"],["Mid","#8C8C8C"],["Dark","#262626"]].forEach(([l,c],i)=>{const x=MX+i*230;P.fill(x,TOP+10,90,90,c);P.rect(x,TOP+10,90,90,BLF,2);P.text(l,x+106,TOP+68,{size:26,c:INKC,weight:600})});
+   const fw=480,fh=600,g=(SW-2*MX-5*fw)/4;for(let r=0;r<2;r++)for(let c=0;c<5;c++){const x=MX+c*(fw+g),y=TOP+210+r*(fh+60);P.rect(x,y,fw,fh,BL,3);
+    [1,2].forEach(k=>{P.line(x+fw*k/3,y,x+fw*k/3,y+24,BLF,2.6);P.line(x+fw*k/3,y+fh,x+fw*k/3,y+fh-24,BLF,2.6);P.line(x,y+fh*k/3,x+24,y+fh*k/3,BLF,2.6);P.line(x+fw,y+fh*k/3,x+fw-24,y+fh*k/3,BLF,2.6)});
+    P.text(String(r*5+c+1),x+14,y+38,{size:24})}}}
+];
+const SH=Object.fromEntries(SHEETS.map(s=>[s.id,s]));
+const weekSheets=n=>SHEETS.filter(s=>s.wk.includes(n));
+let fontsP=null;
+function fontsReady(){return fontsP||(fontsP=(document.fonts?Promise.all(['750 64px "Bricolage Grotesque"','500 30px "Bricolage Grotesque"','400 40px Kalam'].map(f=>document.fonts.load(f))):Promise.resolve()).catch(()=>{}))}
+async function paintSheet(s,ctx,scale){
+  await fontsReady();ctx.save();ctx.setTransform(scale,0,0,scale,0,0);ctx.fillStyle="#fff";ctx.fillRect(0,0,SW,SHH);
+  const P=pen(ctx,scale);
+  P.text(s.t,MX,140,{size:64,weight:750,c:INKC});P.text(s.how,MX,200,{size:31});
+  P.text("Inked",SW-MX,140,{size:34,weight:750,c:INKC,align:"right"});P.text(`${s.tag}  ·  ${fmt(today(),{day:"numeric",month:"short",year:"numeric"})}`,SW-MX,200,{size:27,align:"right"});
+  P.line(MX,236,SW-MX,236,BL,2.4,[14,12]);
+  s.draw(P,rng(s.id+(s.daily?today():"")));ctx.restore();
+}
+const sheetCache=new Map();
+async function sheetBlob(id){const k=id+today();if(sheetCache.has(k))return sheetCache.get(k);
+  const c=document.createElement("canvas");c.width=SW;c.height=SHH;await paintSheet(SH[id],c.getContext("2d"),1);
+  const b=await new Promise(r=>c.toBlob(r,"image/png"));c.width=c.height=1;
+  const v={url:URL.createObjectURL(b),file:new File([b],`inked-${id}-${today()}.png`,{type:"image/png"})};sheetCache.set(k,v);return v}
+let previewRun=0;
+async function drawPreviews(){const run=++previewRun,cs=[...document.querySelectorAll("canvas[data-sheet]")],dpr=Math.min(2,window.devicePixelRatio||1);
+  for(const c of cs){if(run!==previewRun)return;const pw=Math.round((c.clientWidth||320)*dpr);c.width=pw;c.height=Math.round(pw*SHH/SW);await paintSheet(SH[c.dataset.sheet],c.getContext("2d"),pw/SW);await new Promise(r=>setTimeout(r,0))}
+  for(const c of cs){if(run!==previewRun)return;await sheetBlob(c.dataset.sheet);await new Promise(r=>setTimeout(r,40))}}
+function sheetCard(s,primary){return `<article class="sheet" id="sh-${s.id}"><button class="sheet-prev" type="button" data-zoom="${s.id}" aria-label="View the ${esc(s.t)} sheet larger"><canvas data-sheet="${s.id}" width="400" height="300" aria-hidden="true"></canvas></button>
+  <div class="sheet-body"><h3>${esc(s.t)}</h3><p class="sheet-wk">${esc(s.tag)}${s.daily?" · new layout every day":""}</p><p class="sheet-why">${esc(s.why)}</p><button class="btn${primary?" primary":""}" type="button" data-save="${s.id}">${icon("i-down")}<span>Save sheet</span></button></div></article>`}
+function sheetGrid(list,primary){return `<div class="sheets">${list.map(s=>sheetCard(s,primary)).join("")}</div>`}
+function renderSheets(sub){
+  const n=curWeek(),mine=weekSheets(n),warm=SHEETS.filter(s=>s.warm&&!mine.includes(s)),rest=SHEETS.filter(s=>!mine.includes(s)&&!warm.includes(s));
+  $("#main").innerHTML=`<div class="head">${construct}<h1>Practice sheets</h1><p class="lede">Blue-line pages to draw over in Procreate, one for each skill in the plan. The blue stays underneath as a guide; your ink goes on a layer above it.</p></div>
+   <div class="howto"><h3>Using a sheet in Procreate</h3><ol>
+    <li>Tap <b>Save sheet</b>. On the iPad, choose <b>Save Image</b>. On your phone you can AirDrop it to the iPad instead.</li>
+    <li>In Procreate's Gallery, tap <b>Photo</b> and pick the sheet. It opens as its own 2732 × 2048 canvas.</li>
+    <li>Add a layer above it, lock the sheet layer, and draw on the new layer.</li>
+    <li>Page full? Log the session and attach a screenshot of it.</li></ol></div>
+   ${mine.length?`<h2>Week ${n}: ${esc(WEEKS[n-1].title)}</h2>${sheetGrid(mine,true)}`:""}
+   ${warm.length?`<h2>Daily warm-ups</h2>${sheetGrid(warm)}`:""}
+   <h2>The rest of the plan</h2>${sheetGrid(rest)}`;
+  drawPreviews();
+  if(sub){const el=document.getElementById("sh-"+sub);if(el)requestAnimationFrame(()=>el.scrollIntoView({block:"start"}))}
+}
+function dlSheet(v){const a=document.createElement("a");a.href=v.url;a.download=v.file.name;document.body.appendChild(a);a.click();a.remove()}
+async function saveSheet(btn){
+  const id=btn.dataset.save,lbl=btn.querySelector("span"),k=id+today(),touch=matchMedia("(pointer:coarse)").matches&&!!navigator.canShare;
+  if(!sheetCache.has(k)){btn.disabled=true;lbl.textContent="Preparing…";await sheetBlob(id);btn.disabled=false;if(touch){lbl.textContent="Ready: tap to save";return}}
+  const v=sheetCache.get(k);
+  if(touch&&navigator.canShare({files:[v.file]})){try{await navigator.share({files:[v.file],title:SH[id].t});lbl.textContent="Save sheet"}catch(e){if(e.name!=="AbortError"){dlSheet(v);lbl.textContent="Save sheet"}}return}
+  dlSheet(v);lbl.textContent="Saved";setTimeout(()=>{lbl.textContent="Save sheet"},2500);
+}
+document.addEventListener("click",async e=>{
+  const sv=e.target.closest("[data-save]");if(sv){saveSheet(sv);return}
+  const z=e.target.closest("[data-zoom]");if(z){const s=SH[z.dataset.zoom];const v=await sheetBlob(s.id);$("#viewer-img").innerHTML=`<img src="${v.url}" alt="${esc(s.t)} practice sheet">`;$("#viewer-cap").textContent=s.t;$("#viewer").showModal()}
+});
+
 /* ---------- rail ---------- */
-const VIEWS=[["today","Today","i-today"],["roadmap","Roadmap","i-road"],["log","Log","i-log"],["gallery","Gallery","i-gal"],["library","Library","i-lib"]];
+const VIEWS=[["today","Today","i-today"],["roadmap","Roadmap","i-road"],["sheets","Sheets","i-sheet"],["log","Log","i-log"],["gallery","Gallery","i-gal"],["library","Library","i-lib"]];
 function renderRail(view){
   $("#nav").innerHTML=VIEWS.map(([id,l,ic])=>`<a href="#${id}"${id===view?' aria-current="page"':""}>${icon(ic)}<span>${l}</span></a>`).join("");
   const cw=curWeek();let html="",last=-1;
@@ -603,13 +848,16 @@ function renderToday(){
    <p class="lede" style="margin:-6px 0 14px"><b style="color:var(--ink)">Study:</b> ${esc(w.study)}</p>
    ${taskList(n)}
    ${checkBlock(w)}
+   <h2>Practice sheets</h2>
+   ${(()=>{const ws=weekSheets(n);return ws.length?sheetGrid(ws,true):`<p class="lede" style="margin:-6px 0 14px">No new sheet this week. Keep the warm-ups going.</p>${sheetGrid(SHEETS.filter(s=>s.warm))}`})()}
+   <p style="margin-top:14px"><a href="#sheets">All practice sheets</a></p>
    <h2 id="log-h">Log a session</h2>
    ${logForm()}
    <h2>Guides for week ${n}</h2>
    ${guideList(w.guides)}
    <p style="margin-top:14px"><a href="#library">All guides in the Library</a></p>`;
   bindLogForm(()=>{renderToday();renderRail("today");$("#log-h").scrollIntoView({block:"start"})});
-  $("#margin").innerHTML=marginHTML();fillMargin();
+  $("#margin").innerHTML=marginHTML();fillMargin();drawPreviews();
 }
 function marginHTML(){
   const {h,n}=totals();const st=streak();
@@ -664,7 +912,7 @@ function renderRoadmap(sub){
        <div><h3>${esc(w.title)}</h3><dl><dt>Study</dt><dd>${esc(w.study)}</dd><dt>Apply</dt><dd>${esc(w.apply)}</dd><dt>Output</dt><dd>${esc(w.output)}</dd></dl>
        ${w.check?`<div class="check" style="margin-top:14px"><h3>${icon("i-flag")}Checkpoint</h3><ul>${w.check.map(c=>`<li>${esc(c)}</li>`).join("")}</ul></div>`:""}
        <details${now?" open":""}><summary>${icon("i-chev")}Tasks (${d} of ${t} inked)</summary>${taskList(w.n,{missed:w.n<cw})}</details>
-       <div class="chips">${w.guides.map(id=>RES[id]).filter(Boolean).map(r=>`<a class="chip" href="${r.url}" target="_blank" rel="noopener noreferrer">${esc(r.t)}</a>`).join("")}</div></div></article>`;
+       <div class="chips">${weekSheets(w.n).map(s=>`<a class="chip sheet-chip" href="#sheets/${s.id}">${icon("i-sheet")}${esc(s.t)} sheet</a>`).join("")}${w.guides.map(id=>RES[id]).filter(Boolean).map(r=>`<a class="chip" href="${r.url}" target="_blank" rel="noopener noreferrer">${esc(r.t)}</a>`).join("")}</div></div></article>`;
     });
     html+=`</section>`;
   });
@@ -764,7 +1012,7 @@ function route(){
   const [view,sub]=location.hash.slice(1).split("/");const v=VIEWS.some(x=>x[0]===view)?view:"today";
   renderRail(v);
   const page=$("#page");page.classList.toggle("solo",v!=="today");$("#margin").hidden=v!=="today";
-  ({today:renderToday,roadmap:()=>renderRoadmap(sub),log:renderLog,gallery:renderGallery,library:renderLibrary})[v]();
+  ({today:renderToday,roadmap:()=>renderRoadmap(sub),log:renderLog,gallery:renderGallery,library:renderLibrary,sheets:()=>renderSheets(sub)})[v]();
   document.title=(v==="today"?"Inked":VIEWS.find(x=>x[0]===v)[1]+" · Inked");
   if(!sub)window.scrollTo(0,0);
 }
