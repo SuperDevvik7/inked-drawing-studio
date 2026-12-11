@@ -596,6 +596,15 @@ function forms(P,xs,cy,R,L){
   if(xs[3]!==undefined)cone(P,xs[3],cy,R*.9);
   if(xs[4]!==undefined)P.ell(xs[4],cy,R*.78,R)
 }
+function smooth(P,pts,c=INKC,w=6){if(pts.length<2)return;const ctx=P.ctx;ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(let i=0;i<pts.length-1;i++){const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2;ctx.bezierCurveTo(p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6,p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6,p2[0],p2[1])}P.s(c,w);ctx.stroke()}
+function headInk(P,cx,cy,r,ang){const R=v=>rot3(v.map(a=>a*r),ang),S=p=>[cx+p[0],cy-p[1]],side=rot3([1,0,0],ang)[2]>=0?1:-1,f=-side;
+  const arc=(fn,t0,t1,w=5)=>{curve3(P,cx,cy,a=>R(fn(t0+(t1-t0)*a/(Math.PI*2))),{c:INKC,w,showHidden:false})};
+  const line=(pts,w=5)=>smooth(P,pts.map(v=>S(R(v))),INKC,w);
+  P.ell(cx,cy,r,r,0,INKC,5);                                                       // 1 skull
+  arc(a=>[side*.66,.75*Math.cos(a),.75*Math.sin(a)],0,Math.PI*2);                  // 2 side of the head, flattened
+  arc(a=>[0,Math.cos(a),Math.sin(a)],.85,2.29,4);line([[0,-.75,.66],[0,-1.12,.6],[0,-1.45,.5]],4); // 3 centre line to the chin
+  arc(a=>[Math.cos(a)*.75,0,Math.sin(a)*.75+.25],.5,2.64,4);                       // 4 brow line across the face
+  line([[side*.66,-.75,0],[side*.55,-1.1,.22],[side*.2,-1.4,.45],[0,-1.45,.5],[f*.2,-1.4,.47],[f*.5,-1.1,.32],[f*.66,-.72,.18]])} // 5 jaw, ear to chin and up the far side
 const HANDS=["Fist","Open palm","Pointing","Holding a cup","Relaxed, hanging","Grabbing a sleeve","Peace sign","Pinching","Palm up, offering","Back of the hand","Thumbs up","Holding a pen","Hand on hip","Clawed, tense","Your choice"];
 const SWATCH=[["Skin","#F2C9A8"],["Dark hair","#3A2E3F"],["Blonde hair","#E8C877"],["Red jacket","#C8433A"],["Navy uniform","#2F3E66"],["White shirt","#F3F2EE"]];
 const SHEETS=[
@@ -618,10 +627,13 @@ const SHEETS=[
    P.rect(-rx,-ry,2*rx,2*ry,BLF,2.8);P.line(0,-ry-20,0,ry+20,BLH,2.4,[10,10]);P.line(-rx-20,0,rx+20,0,BLH,2.4,[10,10]);
    if(c.r===0)P.ell(0,0,rx,ry,0,BL,3.2,[14,12]);ctx.restore();if(c.r<2)P.text(deg+"°",c.x+4,c.y+c.h-2,{size:24})})}},
  {id:"heads",t:"Loomis head angles",wk:[1,2],tag:"Weeks 1–2",
-  why:"Twelve head angles with the centre line, brow line and side plane already placed. No front views.",
-  how:"Flatten the side, drop the jaw to the chin dot, then place hairline, brow and nose on the dots along the centre line.",
-  draw(P){const A=[[35,0,"3/4 right"],[-35,0,"3/4 left"],[60,0,"Turned right"],[-60,0,"Turned left"],[30,-25,"3/4 right, looking up"],[-30,-25,"3/4 left, looking up"],[30,25,"3/4 right, looking down"],[-30,25,"3/4 left, looking down"],[90,0,"Profile right"],[-90,0,"Profile left"],[45,-12,"3/4 right, chin up"],[-20,32,"Slight turn, seen from above"]];
-   grid(4,3,{gx:40,gy:30}).forEach((c,i)=>{const[y,p,l]=A[i],r=Math.min(c.w*.3,c.h*.27);loomis(P,c.cx,c.cy-r*.4,r,[y*D2R,p*D2R,0]);P.text(l,c.x+6,c.y+c.h-4,{size:24})})}},
+  why:"Twelve finished heads at different angles, each with an empty ball of the same angle underneath for you to copy it on.",
+  how:"Shaded rows are finished heads. Copy each one onto the empty ball below it: skull, side, centre line, brow, jaw.",
+  draw(P){const A=[[35,0,"3/4 right"],[-35,0,"3/4 left"],[60,0,"Turned right"],[-60,0,"Turned left"],[30,-25,"3/4, looking up"],[-30,-25,"3/4 left, looking up"],[30,25,"3/4, looking down"],[-30,25,"3/4 left, looking down"],[50,-15,"Turned, chin up"],[-50,15,"Turned left, chin down"],[20,30,"Slight turn, from above"],[-20,-28,"Slight turn, from below"]];
+   P.text("Key:  ball = skull   ·   vertical line = centre of the face   ·   horizontal line = brow line   ·   small circle = side of the head, ear at its back   ·   dots, top to bottom = hairline, brow, nose, chin",MX,TOP+16,{size:25,c:INKC,weight:500});
+   grid(6,4,{y0:TOP+50,gx:30,gy:22}).forEach(c=>{const pair=Math.floor(c.r/2),ref=c.r%2===0,[y,p,l]=A[pair*6+c.c],r=Math.min(c.w*.26,c.h*.27),cy=c.cy-r*.42,ang=[y*D2R,p*D2R,0];
+    if(ref){P.fill(c.x,c.y,c.w,c.h,"#F2F8FB");loomis(P,c.cx,cy,r,ang);headInk(P,c.cx,cy,r,ang);P.text(l,c.x+12,c.y+c.h-10,{size:22,weight:650,c:INKC})}
+    else{P.rect(c.x,c.y,c.w,c.h,BLH,2,[8,10],12);loomis(P,c.cx,cy,r,ang);P.text("Your turn",c.x+12,c.y+c.h-10,{size:22})}})}},
  {id:"torso",t:"Ribcage and pelvis twists",wk:[2],daily:true,tag:"Week 2",
   why:"The torso as two boxes that turn against each other, so busts stop looking stiff.",
   how:"Wrap a ribcage egg around the top box and a pelvis bowl around the bottom one. Connect them with the obliques.",
