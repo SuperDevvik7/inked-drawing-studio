@@ -160,6 +160,17 @@ input:focus,select:focus,textarea:focus{outline:2px dashed var(--blue-ink);outli
 .dayline{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px;color:var(--ink-2);margin:-8px 0 10px}
 .dayline b{color:var(--ink);font-weight:700}
 .goals{list-style:none;margin:0;padding:0}
+.plan-t{margin:-6px 0 8px;font-size:18px;font-weight:650;line-height:1.3;color:var(--blue-ink)}
+.tomorrow{margin:12px 0 0;font-size:15px;color:var(--ink-2)}
+.tomorrow b{color:var(--ink)}
+.pdays{list-style:none;margin:6px 0 4px;padding:0}
+.pdays li{display:grid;grid-template-columns:88px 1fr;gap:12px;padding:9px 0;border-top:1px dashed var(--blue-line)}
+.pdays li:first-child{border-top:0}
+.pdays .pd{font-size:14px;font-weight:700;color:var(--ink)}
+.pdays .pd small,.pdays li small{display:block;font-size:13px;font-weight:450;color:var(--ink-3);margin-top:2px;line-height:1.4}
+.pdays li b{font-size:15px;font-weight:650}
+.pdays li.now .pd{color:var(--red-ink)}
+.pdays li.now b{color:var(--red-ink)}
 .goals>li{border-bottom:0}
 .goal .txt{padding-bottom:14px}
 .goal .gt{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
@@ -604,7 +615,16 @@ function sheetFor(n,t){if(!t)return null;const txt=t.t+" "+(t.d||"");return week
 function nextTask(n,g){const ts=weekTasks(n).filter(t=>t.g===g),open=ts.filter(t=>!S.done[t.id]);return open.find(t=>sheetFor(n,t).length)||open[0]||ts[0]}
 const dur=m=>m<60?m+" min":m%60?Math.floor(m/60)+" h "+m%60+" min":m/60+" h";
 const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
-function goalsFor(date){
+function goalsFor(date){return planGoals(date)||goalsForOld(date)}
+function planDate(pd){const d=parse(S.start);d.setDate(d.getDate()+pd);return iso(d)}
+const plTitle=sl=>sl.pd===0?"Baseline drawing, then lines":sl.e.t;
+function planDaysHTML(n){if(!S.start)return"";const t=today();let h="";
+  for(let j=0;j<7;j++){const pd=(n-1)*7+j;if(pd>90)break;const dt=planDate(pd),sl=planSlot(dt),e=sl.e;
+    const bits=sl.kind==="wd"?e.d.map(x=>x[1].split("|")[0]):[];if(e.r)bits.push("Read: "+PL_BOOK[e.r[0]][0]);
+    h+=`<li${dt===t?' class="now"':""}><span class="pd num">Day ${pd+1}<small>${fmt(dt,{weekday:"short",day:"numeric",month:"short"})}</small></span><span><b>${esc(plTitle(sl))}</b>${bits.length?`<small>${esc(bits.join(" · "))}</small>`:""}</span></li>`}
+  return `<ol class="pdays">${h}</ol>`}
+
+function goalsForOld(date){
   const n=weekOf(date),w=WEEKS[n-1],wd=parse(date).getDay(),pd=planDay(date),k=Math.abs(pd);
   const warmS=SHEETS.filter(x=>x.warm),ws=warmS[k%warmS.length];
   const go=sh=>(Array.isArray(sh)?sh:sh?[sh]:[]).map(x=>({href:"#sheets/"+x.id,label:x.t+" sheet"}));
@@ -622,7 +642,7 @@ function goalsFor(date){
   return[warm,{k:"study",part:"Study",m:70,t:st?st.t:"Study this week's topic",d:st?st.d:w.study,go:go(sheetFor(n,st))},{k:"apply",part:"Apply",m:80,t:ap?ap.t:"Apply it in one drawing",d:ap?ap.d:w.apply,go:go(sheetFor(n,ap))},review];
 }
 function goalDone(date,g){const m=S.days[date]||{};if(g.k in m)return m[g.k];const ss=S.sessions.filter(x=>x.date===date);
-  if(g.k==="review")return ss.length>0;if(g.k==="baseline")return ss.some(x=>x.tag==="baseline");return!!g.part&&ss.some(x=>partsOf(x).includes(g.part))}
+  if(g.k==="review")return ss.length>0;if(g.k==="baseline")return ss.some(x=>x.tag==="baseline");return!!g.part&&ss.some(x=>[].concat(g.part).some(p=>partsOf(x).includes(p)))}
 function totals(){const h=S.sessions.reduce((a,s)=>a+(+s.hours||0),0);return{h,n:S.sessions.length}}
 function streak(){const days=new Set(S.sessions.map(s=>s.date));let d=new Date();if(!days.has(iso(d)))d.setDate(d.getDate()-1);let n=0;while(days.has(iso(d))){n++;d.setDate(d.getDate()-1)}return n}
 function sessionFor(date){const wd=parse(date).getDay();
@@ -756,6 +776,213 @@ function hairInk(P,cx,cy,r,ang){const R=v=>rot3(v,ang),C=[0,.92,-.38];
     const mid=R(sl(.5));if(mid[2]<-.05)return;smooth(P,L.concat(Rr.reverse()),INKC,4.2)})}
 const HANDS=["Fist","Open palm","Pointing","Holding a cup","Relaxed, hanging","Grabbing a sleeve","Peace sign","Pinching","Palm up, offering","Back of the hand","Thumbs up","Holding a pen","Hand on hip","Clawed, tense","Your choice"];
 const SWATCH=[["Skin","#F2C9A8"],["Dark hair","#3A2E3F"],["Blonde hair","#E8C877"],["Red jacket","#C8433A"],["Navy uniform","#2F3E66"],["White shirt","#F3F2EE"]];
+/* ---- helpers for the second set of sheets ---- */
+const GRAY=v=>{const g=Math.round(255*Math.max(0,Math.min(1,v)));return`rgb(${g},${g},${g})`};
+const post=(v,n)=>n?Math.round(Math.max(0,Math.min(1,v))*(n-1))/(n-1):v;
+/* per-pixel shaded sphere: L points toward the light (x right, y up, z to you) */
+function shadeSphere(P,cx,cy,r,L,{levels=0,spec=true}={}){
+  const k=2,S=Math.ceil(r*2/k),c=document.createElement("canvas");c.width=S;c.height=S;const x=c.getContext("2d"),im=x.createImageData(S,S),l=norm(L),h=norm([l[0],l[1],l[2]+1]);
+  for(let j=0;j<S;j++)for(let i=0;i<S;i++){const nx=(i+.5)/S*2-1,ny=1-(j+.5)/S*2,q=nx*nx+ny*ny;if(q>1)continue;const nz=Math.sqrt(1-q),d=nx*l[0]+ny*l[1]+nz*l[2];
+    let v=d>0?.24+.68*Math.pow(d,.8):.16+.16*Math.max(0,-ny)*Math.min(1,-d*2.5)+.06*Math.max(0,-d);
+    if(d>-.12&&d<=0)v=Math.min(v,.15);
+    if(spec&&d>0){const s=Math.pow(Math.max(0,nx*h[0]+ny*h[1]+nz*h[2]),60);v=Math.min(1,v+.5*s)}
+    v=post(v,levels);const g=Math.round(v*255),o=(j*S+i)*4;im.data[o]=im.data[o+1]=im.data[o+2]=g;im.data[o+3]=255}
+  x.putImageData(im,0,0);P.ctx.drawImage(c,cx-r,cy-r,2*r,2*r)}
+function castShadow(P,cx,gy,r,L,{levels=0}={}){const l=norm(L),dx=-l[0]/Math.max(.25,l[1])*r*.9,ctx=P.ctx;
+  ctx.save();ctx.fillStyle=GRAY(post(.32,levels));ctx.beginPath();ctx.ellipse(cx+dx,gy,r*1.15+Math.abs(dx)*.35,r*.28,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=GRAY(post(.08,levels));ctx.beginPath();ctx.ellipse(cx,gy,r*.32,r*.05,0,0,Math.PI*2);ctx.fill();ctx.restore()}
+function boxFaces(P,cx,cy,[w,h,d],ang,L,levels){const V=BV.map(([x,y,z])=>rot3([x*w/2,y*h/2,z*d/2],ang)),l=norm(L);
+  BF.forEach(([f,n])=>{const nn=rot3(n,ang);if(nn[2]<=1e-6)return;const dd=nn[0]*l[0]+nn[1]*l[1]+nn[2]*l[2],v=post(dd>0?.5+.42*dd:.2,levels);
+    const ctx=P.ctx;ctx.beginPath();f.forEach((i,k)=>{const p=V[i];ctx[k?"lineTo":"moveTo"](cx+p[0],cy-p[1])});ctx.closePath();ctx.fillStyle=GRAY(v);ctx.fill()})}
+function cylShade(P,cx,cy,rx,hh,L,levels){const ry=rx*.3,l=norm(L),ctx=P.ctx,N=60;
+  for(let i=0;i<N;i++){const a0=Math.PI*(i/N),a1=Math.PI*((i+1)/N),nx=-Math.cos((a0+a1)/2),nz=Math.sin((a0+a1)/2),d=nx*l[0]+nz*l[2];let v=d>0?.5+.42*Math.pow(d,.7):.18+.07*Math.max(0,-d);if(d>-.12&&d<=0)v=.15;
+    const x0=cx-Math.cos(a0)*rx,x1=cx-Math.cos(a1)*rx;ctx.fillStyle=GRAY(post(v,levels));ctx.beginPath();ctx.moveTo(x0,cy-hh+Math.sin(a0)*ry);ctx.lineTo(x1,cy-hh+Math.sin(a1)*ry);ctx.lineTo(x1,cy+hh+Math.sin(a1)*ry);ctx.lineTo(x0,cy+hh+Math.sin(a0)*ry);ctx.closePath();ctx.fill()}
+  ctx.fillStyle=GRAY(post(.55+.42*Math.max(0,l[1]),levels));ctx.beginPath();ctx.ellipse(cx,cy-hh,rx,ry,0,0,Math.PI*2);ctx.fill()}
+function capsule(P,a,b,ra,rb,{fill,c=INKC,w=4}={}){const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,nx=-uy,ny=ux,ctx=P.ctx,an=Math.atan2(ny,nx);
+  ctx.beginPath();ctx.arc(a[0],a[1],ra,an,an+Math.PI);ctx.lineTo(b[0]-nx*rb,b[1]-ny*rb);ctx.arc(b[0],b[1],rb,an+Math.PI,an+2*Math.PI);ctx.closePath();
+  if(fill){ctx.fillStyle=fill;ctx.fill()}else{P.s(c,w);ctx.stroke()}}
+/* 2D poses in head units: spine angles from vertical (deg, + leans right), limbs absolute from straight down (deg, + swings right) */
+const POSE=[
+ {n:"Weight on one leg",sp:[-4,6,2],tilt:[8,-6],arm:[[-12,-6],[18,40]],leg:[[-4,0],[14,6]]},
+ {n:"Walking",sp:[4,2,4],tilt:[-4,4],arm:[[-30,-50],[26,10]],leg:[[24,4],[-22,-40]]},
+ {n:"Reaching up",sp:[-8,-14,-10],tilt:[-14,8],arm:[[-160,-170],[30,60]],leg:[[-6,-2],[10,4]]},
+ {n:"Crouching",sp:[28,20,10],tilt:[10,-4],arm:[[40,90],[-10,40]],leg:[[-100,10],[60,-20]]},
+ {n:"Leaning back",sp:[-22,-30,-20],tilt:[6,-8],arm:[[60,30],[-40,-10]],leg:[[20,10],[-18,-8]]},
+ {n:"Kneeling",sp:[6,8,4],tilt:[-6,4],arm:[[-20,-60],[30,80]],leg:[[-80,10],[40,-90]]},
+ {n:"Running",sp:[22,16,10],tilt:[-8,6],arm:[[60,120],[-50,-110]],leg:[[-60,10],[50,-70]]},
+ {n:"Arms out",sp:[0,-4,-2],tilt:[-10,10],arm:[[-95,-110],[90,100]],leg:[[-12,-4],[12,4]]},
+ {n:"Hand on hip",sp:[8,-6,-8],tilt:[-10,12],arm:[[-40,60],[-8,-4]],leg:[[2,0],[-16,-8]]},
+ {n:"Twisting look back",sp:[-10,4,16],tilt:[16,-10],arm:[[-30,10],[50,90]],leg:[[-10,-4],[20,8]]}];
+function poseJoints(p,x0,y0,u){const D=a=>a*D2R,up=a=>[Math.sin(D(a)),-Math.cos(D(a))],dn=a=>[Math.sin(D(a)),Math.cos(D(a))],add=(a,v,l)=>[a[0]+v[0]*l*u,a[1]+v[1]*l*u];
+  const pel=[x0,y0],ch=add(pel,up(p.sp[0]),1.55),nk=add(ch,up(p.sp[1]),.95),hd=add(nk,up(p.sp[2]),.62);
+  const sv=up(p.sp[1]),perp=a=>[Math.cos(D(a)),Math.sin(D(a))];
+  const shA=add(nk,[-sv[0]*.25,-sv[1]*.25],1),sh=[-1,1].map(s=>{const t=perp(p.tilt[0]+p.sp[1]);return add(add(nk,sv,-.28),[t[0]*s,t[1]*s],.95)});
+  const hp=[-1,1].map(s=>{const t=perp(p.tilt[1]+p.sp[0]);return add(pel,[t[0]*s,t[1]*s],.6)});
+  const arms=[0,1].map(i=>{const e=add(sh[i],dn(p.arm[i][0]),1.4),w=add(e,dn(p.arm[i][1]),1.25);return[sh[i],e,w]});
+  const legs=[0,1].map(i=>{const k=add(hp[i],dn(p.leg[i][0]),1.9),a=add(k,dn(p.leg[i][1]),1.85);return[hp[i],k,a]});
+  return{pel,ch,nk,hd,sh,hp,arms,legs,u,shA}}
+function poseFit(p,c,pad=.14){const J=poseJoints(p,0,0,1),pts=[J.hd,J.ch,J.nk,J.pel,...J.arms.flat(),...J.legs.flat()];let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;pts.forEach(([x,y])=>{x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)});y0-=.62;x0-=.5;x1+=.5;y1+=.3;
+  const u=Math.min(c.w*(1-pad*2)/(x1-x0),(c.h-80)*(1-pad*1.2)/(y1-y0));return poseJoints(p,c.cx-(x0+x1)/2*u,c.y+30+(c.h-80)/2-(y0+y1)/2*u,u)}
+function fillSmooth(P,pts,col){const ctx=P.ctx,n=pts.length;ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(let i=0;i<n;i++){const p0=pts[(i-1+n)%n],p1=pts[i],p2=pts[(i+1)%n],p3=pts[(i+2)%n];ctx.bezierCurveTo(p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6,p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6,p2[0],p2[1])}ctx.closePath();ctx.fillStyle=col;ctx.fill()}
+function silhouette(P,J,col){const u=J.u,f={fill:col};P.ctx.fillStyle=col;P.ctx.beginPath();P.ctx.ellipse(J.hd[0],J.hd[1],.4*u,.5*u,Math.atan2(J.hd[0]-J.nk[0],J.nk[1]-J.hd[1]),0,Math.PI*2);P.ctx.fill();capsule(P,J.nk,J.hd,.17*u,.17*u,f);
+  const L=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],w0=L(J.sh[0],J.hp[0],.62),w1=L(J.sh[1],J.hp[1],.62),c0=L(J.ch,J.sh[0],.82),c1=L(J.ch,J.sh[1],.82),mid=L(J.pel,J.ch,.5),
+   inn=(p,k)=>[p[0]+(mid[0]-p[0])*k,p[1]+(mid[1]-p[1])*k],crotch=L(J.pel,[J.pel[0]+(J.pel[0]-J.ch[0])*.35,J.pel[1]+(J.pel[1]-J.ch[1])*.35],1);
+  fillSmooth(P,[J.sh[0],c0,inn(w0,.18),J.hp[0],crotch,J.hp[1],inn(w1,.18),c1,J.sh[1],J.nk],col);J.sh.forEach(s=>P.dot(s[0],s[1],.28*u,col));
+  J.arms.forEach(([s,e,w])=>{capsule(P,s,e,.24*u,.19*u,f);capsule(P,e,w,.19*u,.14*u,f);P.dot(w[0],w[1],.2*u,col)});
+  J.legs.forEach(([h,k,a])=>{capsule(P,h,k,.36*u,.24*u,f);capsule(P,k,a,.24*u,.15*u,f);P.ctx.beginPath();P.ctx.ellipse(a[0]+.12*u,a[1]+.08*u,.32*u,.14*u,0,0,Math.PI*2);P.ctx.fill()})}
+function lineOfAction(P,J,c=BL,w=5,d){const lead=J.legs[0][2][1]>J.legs[1][2][1]?J.legs[0]:J.legs[1];smooth(P,[J.hd,J.ch,J.pel,lead[1],lead[2]],c,w);if(d)0}
+function mannequin(P,J,c=INKC){const u=J.u,w=3.6,o={c,w};P.ell(J.hd[0],J.hd[1],.42*u,.5*u,Math.atan2(J.hd[0]-J.nk[0],J.nk[1]-J.hd[1]),c,w);
+  capsule(P,J.nk,[J.nk[0]+(J.hd[0]-J.nk[0])*.4,J.nk[1]+(J.hd[1]-J.nk[1])*.4],.17*u,.17*u,o);
+  const ra=Math.atan2(J.nk[0]-J.ch[0],J.ch[1]-J.nk[1]),mid=[(J.ch[0]+J.nk[0])/2,(J.ch[1]+J.nk[1])/2];P.ell(mid[0]*.6+J.ch[0]*.4,mid[1]*.6+J.ch[1]*.4,.68*u,.85*u,ra,c,w);
+  const pa=Math.atan2(J.hp[1][1]-J.hp[0][1],J.hp[1][0]-J.hp[0][0]),pc=[(J.hp[0][0]+J.hp[1][0])/2,(J.hp[0][1]+J.hp[1][1])/2-.05*u],ctx=P.ctx;
+  ctx.save();ctx.translate(pc[0],pc[1]);ctx.rotate(pa);ctx.beginPath();ctx.moveTo(-.72*u,-.3*u);ctx.lineTo(.72*u,-.3*u);ctx.lineTo(.5*u,.35*u);ctx.lineTo(-.5*u,.35*u);ctx.closePath();P.s(c,w);ctx.stroke();ctx.restore();
+  J.arms.forEach(([s,e,wr])=>{P.dot(s[0],s[1],.2*u,c,true);capsule(P,s,e,.18*u,.14*u,o);capsule(P,e,wr,.14*u,.1*u,o);P.ell(wr[0]+(wr[0]-e[0])*.12,wr[1]+(wr[1]-e[1])*.12,.14*u,.2*u,Math.atan2(wr[0]-e[0],e[1]-wr[1]),c,w)});
+  J.legs.forEach(([h,k,a])=>{capsule(P,h,k,.28*u,.19*u,o);capsule(P,k,a,.19*u,.12*u,o);P.dot(k[0],k[1],.13*u,c,true);P.ell(a[0]+.14*u,a[1]+.1*u,.3*u,.12*u,0,c,w)})}
+function numCell(P,c,n){P.text(String(n),c.x+14,c.y+34,{size:22})}
+
+/* ---- sheets ---- */
+const SHEETS2=[
+ {id:"boxes",t:"Box challenge page",wk:[1,2,3,4],warm:false,daily:true,tag:"Weeks 1–4 · 250 boxes",
+  why:"Fifteen numbered frames a page, the way artformity ran the 250 box challenge: one box per frame, every edge extended to check it.",
+  how:"One box per frame in 2-point perspective. Ghost each line first, then extend every edge thinly to check it converges.",
+  draw(P,rnd){grid(5,3,{gx:26,gy:22}).forEach((c,i)=>{if(i===0){refCell(P,c,"How: extend every edge");const ang=[38*D2R,22*D2R,0],u=Math.min(c.w,c.h)*.34;box3(P,c.cx,c.cy-10,[u,u,u],ang,{c:INKC,lw:4});
+     const V=BV.map(([x,y,z])=>rot3([x*u/2,y*u/2,z*u/2],ang));[[0,4],[2,6],[1,5],[3,7],[0,1],[2,3],[4,5],[6,7]].forEach(([a,b])=>{const p=V[a],q=V[b],dx=q[0]-p[0],dy=q[1]-p[1];P.line(c.cx+q[0],c.cy-10-q[1],c.cx+q[0]+dx*1.4,c.cy-10-q[1]-dy*1.4,BL,2.4,[10,8])})}
+    else{turnCell(P,c,"");numCell(P,c,i);const t=rnd();P.text(t<.33?"Low, from above":t<.66?"At eye level":"High, from below",c.x+c.w-14,c.y+c.h-14,{size:20,align:"right"})}});
+   P.text("Boxes so far:  ______ / 250",SW-MX,BOT+60,{size:26,align:"right",c:INKC,weight:600})}},
+ {id:"rotbox",t:"Box rotation grid",wk:[2,9],tag:"Weeks 2, 9",
+  why:"One box turned step by step around each axis, the rotation chart artformity drew for boxes and heads.",
+  how:"Shaded rows are finished. Copy each turn on the row below, starting from the given box. Keep the box the same size every step.",
+  draw(P){const steps=[-60,-40,-20,0,20,40,60],rows=[["Turning left and right",i=>[steps[i]*D2R,18*D2R,0]],["Tipping up and down",i=>[30*D2R,steps[i]*D2R,0]],["Rolling",i=>[30*D2R,18*D2R,steps[i]*D2R]]];
+   grid(7,6,{gx:14,gy:12}).forEach(c=>{const pr=Math.floor(c.r/2),ref=c.r%2===0,ang=rows[pr][1](c.c),u=Math.min(c.w,c.h)*.42;
+    if(ref){refCell(P,c,c.c===0?rows[pr][0]:"");box3(P,c.cx,c.cy-6,[u,u,u],ang,{c:INKC,lw:3.6})}else{turnCell(P,c,c.c===0?"Your turn":"");if(c.c===3)box3(P,c.cx,c.cy-6,[u,u,u],ang)}
+    if(ref)P.text(`${steps[c.c]>0?"+":""}${steps[c.c]}°`,c.x+c.w-12,c.y+28,{size:20,align:"right"})})}},
+ {id:"headgrid",t:"Head rotation grid",wk:[2,3,9,10],tag:"Weeks 2–3, 9–10",
+  why:"Seven heads turning left to right at three tilts. The empty row only has the ball: you build the whole head yourself.",
+  how:"Shaded rows are finished. Below each: draw the ball, cut the side, find the centre line and brow, hang the jaw. Then add the anime features.",
+  draw(P){const ys=[-70,-45,-20,0,20,45,70],ps=[[0,"Eye level"],[-28,"Seen from below"],[26,"Seen from above"]];
+   grid(7,6,{gx:14,gy:12}).forEach(c=>{const pr=Math.floor(c.r/2),ref=c.r%2===0,ang=[ys[c.c]*D2R,ps[pr][0]*D2R,0],r=Math.min(c.w*.25,c.h*.24),cy=c.cy-r*.42;
+    if(ref){refCell(P,c,c.c===0?ps[pr][1]:"");loomis(P,c.cx,cy,r,ang);headInk(P,c.cx,cy,r,ang)}else{turnCell(P,c,c.c===0?"Your turn":"");P.ell(c.cx,cy,r,r,0,BL,3)}})}},
+ {id:"planes",t:"Box heads and planes",wk:[2,3],tag:"Weeks 2–3",
+  why:"The head as a box first: front, side, top and the jaw wedge. This is the planar head artformity drew before the features.",
+  how:"Shaded rows: the box head with brow, nose and mouth lines on the front plane. Below each, cut the same lines into the given box.",
+  draw(P){const A=[[-50,-15],[-25,10],[0,20],[25,-20],[50,12],[35,30],[-40,-25],[60,-8]];
+   grid(8,4,{gx:16,gy:16}).forEach(c=>{const ref=c.r%2===0,[y,p]=A[(Math.floor(c.r/2)*4+c.c)%8],ang=[y*D2R,p*D2R,0],u=Math.min(c.w,c.h)*.42,cy=c.cy-8;
+    const B=[u*.9,u,u*1.05],R=v=>rot3(v,ang),S=v=>{const q=R(v);return[c.cx+q[0],cy-q[1]]},fz=B[2]/2,line=(a,b,col,w,d)=>{const p=S(a),q=S(b);P.line(p[0],p[1],q[0],q[1],col,w,d)};
+    if(ref)refCell(P,c);else turnCell(P,c,"");box3(P,c.cx,cy,B,ang,{c:ref?BL:BL,lw:3});
+    if(ref&&R([0,0,1])[2]>0){line([0,B[1]/2,fz],[0,-B[1]/2,fz],INKC,3.6);line([-B[0]/2,.12*B[1],fz],[B[0]/2,.12*B[1],fz],INKC,3.6);line([-B[0]*.14,-.24*B[1],fz],[B[0]*.14,-.24*B[1],fz],INKC,3.6);
+     const jaw=[[-B[0]/2,-B[1]/2,fz*.1],[-B[0]*.22,-B[1]*.8,fz*.85],[B[0]*.22,-B[1]*.8,fz*.85],[B[0]/2,-B[1]/2,fz*.1]];P.poly(jaw.map(S),INKC,4);
+     const sd=R([1,0,0])[2]>0?1:-1,e=S([sd*B[0]/2,-.05*B[1],-fz*.2]);P.ell(e[0],e[1],u*.06,u*.12,0,INKC,3.4)}})}},
+ {id:"features",t:"Eye, nose and mouth structure",wk:[3,7],tag:"Weeks 3, 7",
+  why:"The forms under the features: an eyeball with lids wrapping it, a wedge for the nose, a curved muzzle for the mouth. artformity studied these from realistic references before stylising them.",
+  how:"Shaded rows are finished. Copy each angle on the row below. Eyes: lids wrap the ball. Nose: a wedge. Mouth: lines follow the curve of the muzzle.",
+  draw(P){const ys=[-55,-30,0,30,55],rows=["Eye on its ball","Nose as a wedge","Mouth on the muzzle"];
+   grid(5,6,{gx:16,gy:12}).forEach(c=>{const fi=Math.floor(c.r/2),ref=c.r%2===0,ang=[ys[c.c]*D2R,(fi===1?8:4)*D2R,0],r=Math.min(c.w,c.h)*.3,cy=c.cy-10,R=v=>rot3(v,ang),S=v=>{const q=R(v);return[c.cx+q[0],cy-q[1]]};
+    if(ref)refCell(P,c,c.c===0?rows[fi]:"");else turnCell(P,c,c.c===0?"Your turn":"");
+    if(fi===0){P.ell(c.cx,cy,r,r,0,BL,3);curve3(P,c.cx,cy,t=>R([Math.cos(t)*r,0,Math.sin(t)*r]),{w:2,showHidden:false});if(!ref)return;
+      const lid=(f,w)=>{let run=[];const out=()=>{if(run.length>1)smooth(P,run,INKC,w);run=[]};for(let k=0;k<=24;k++){const sv=k/12-1,a=sv*.95,b=f(sv),q=R([Math.sin(a)*Math.cos(b)*r*1.03,Math.sin(b)*r*1.03,Math.cos(a)*Math.cos(b)*r*1.03]);if(q[2]>0)run.push([c.cx+q[0],cy-q[1]]);else out()}out()};
+      lid(sv=>.46*Math.pow(1-sv*sv,.7)+.02,6);lid(sv=>-.3*Math.pow(1-sv*sv,.8)-.02,3.4);
+      curve3(P,c.cx,cy,t=>{const a=.34;return R([Math.sin(a)*Math.cos(t)*r*1.01,Math.sin(a)*Math.sin(t)*r*1.01,Math.cos(a)*r*1.01])},{c:INKC,w:3.6,showHidden:false});
+      const pu=S([0,0,r*1.01]);if(R([0,0,1])[2]>0)P.dot(pu[0],pu[1],r*.13,INKC)}
+    else if(fi===1){const k=r*1.2,V={rl:[-.1,.62,.22],rr:[.1,.62,.22],tl:[-.2,-.36,.62],tr:[.2,-.36,.62],wl:[-.38,-.48,.22],wr:[.38,-.48,.22],b:[0,-.58,.4]};box3(P,c.cx,cy,[.85*k,1.25*k,.75*k],ang,{c:BL,lw:2.6});
+      if(!ref)return;const L=(a,b,w=3.6)=>{const p=S(V[a].map(x=>x*k)),q=S(V[b].map(x=>x*k));P.line(p[0],p[1],q[0],q[1],INKC,w)};
+      [["rl","rr"],["rl","tl"],["rr","tr"],["tl","tr"],["tl","wl"],["tr","wr"],["rl","wl",2.6],["rr","wr",2.6],["wl","b"],["wr","b"],["tl","b",2.6],["tr","b",2.6]].forEach(e=>L(...e))}
+    else{const Rr=r*1.25,arc=(yy,a0,a1,col,w,f)=>{const pts=[];for(let i=0;i<=30;i++){const a=a0+(a1-a0)*i/30,p=R([Math.sin(a)*Rr,yy+(f?f(a):0),Math.cos(a)*Rr]);if(p[2]>-1)pts.push([c.cx+p[0],cy-p[1]])}if(pts.length>1)smooth(P,pts,col,w)};
+      arc(Rr*.55,-1.1,1.1,BL,2.6);arc(-Rr*.6,-1.1,1.1,BL,2.6);const cl=S([0,Rr*.55,Rr]),cl2=S([0,-Rr*.6,Rr]);P.line(cl[0],cl[1],cl2[0],cl2[1],BL,2.4,[8,8]);
+      if(!ref)return;arc(0,-.55,.55,INKC,4.5,a=>-Math.abs(a)*Rr*.08);arc(Rr*.16,-.5,.5,INKC,3.4,a=>-Math.pow(Math.abs(a)*1.4,2)*Rr*.18+(Math.abs(a)<.1?-Rr*.05:0));arc(-Rr*.2,-.4,.4,INKC,3.4,a=>Math.pow(Math.abs(a)*1.5,2)*Rr*.15)}})}},
+ {id:"lightsphere",t:"Light on a sphere",wk:[5,6],tag:"Weeks 5–6",
+  why:"The seven parts of light on a form, the diagram artformity says changed everything once values clicked. Then three spheres to shade from different lights.",
+  how:"Study the labelled sphere. Shade each empty sphere and form with the light from its arrow: grayscale, one Multiply layer for shadow first.",
+  draw(P){const L=[-.55,.6,.6],cx=MX+600,cy=TOP+500,r=270,gy=cy+r;castShadow(P,cx,gy,r,L);shadeSphere(P,cx,cy,r,L);
+   const lab=(t,px,py,tx,ty)=>{P.line(px,py,tx,ty,INKC,2.4);P.dot(px,py,6,INKC);P.text(t,tx+(tx>px?10:-10),ty+8,{size:26,c:INKC,weight:600,align:tx>px?"left":"right"})};
+   const l=norm(L),hv=norm([l[0],l[1],l[2]+1]);lab("Highlight",cx+hv[0]*r,cy-hv[1]*r,cx-r-40,cy-r+10);lab("Light",cx-r*.45,cy-r*.1,cx-r-60,cy-r*.15);lab("Halftone",cx+r*.15,cy+r*.05,cx-r-60,cy+r*.35);
+   lab("Core shadow",cx+r*.5,cy+r*.48,cx+r+60,cy+r*.1);lab("Reflected light",cx+r*.55,cy+r*.75,cx+r+60,cy+r*.55);lab("Cast shadow",cx+r*.95,gy+18,cx+r+40,gy+150);lab("Occlusion shadow",cx+r*.1,gy+4,cx-r-30,gy+110);
+   P.arrow(cx-r-130,cy-r-110,cx-r-20,cy-r-10);
+   const xs=[1460,1870,2280];[[[1,.5,.6],"Light from the right"],[[0,.4,-.9],"Backlight (rim)"],[[-.2,-.8,.5],"Light from below"]].forEach(([Lv,t],i)=>{const x=xs[i],y=TOP+300,rr=170;P.ell(x,y,rr,rr,0,BL,3);P.line(x-rr*1.4,y+rr,x+rr*1.4,y+rr,BLF,2.4);
+     const l2=norm(Lv),ax=x+l2[0]*rr*1.45,ay=y-l2[1]*rr*1.45;P.arrow(ax+(l2[0])*60,ay-(l2[1])*60,ax,ay,INKC,4);P.text(t,x,y+rr+70,{size:24,align:"center"})});
+   const y2=TOP+1100;P.text("Same light on every form:",1300,y2-170,{size:28,weight:650,c:INKC});P.arrow(1300,y2-130,1380,y2-70,INKC,4);forms(P,[1400,1790,2180,2510],y2+40,150,null);
+   P.line(1250,y2+260,SW-MX,y2+260,BLF,2.4);["Sphere","Cylinder","Box","Cone"].forEach((t,i)=>P.text(t,[1400,1790,2180,2510][i],y2+320,{size:24,align:"center"}))}},
+ {id:"stilllife",t:"Value still life: 3 and 5 values",wk:[5,6],tag:"Weeks 5–6",
+  why:"Simple still lifes in grayscale, like artformity's day-76 study: first only three values, then five.",
+  how:"Shaded frames show the answer. Fill each empty frame with flat grays only, no blending: three values on top, five below.",
+  draw(P){const cols=[MX,MX+880,MX+1760],fw=760,fh=780,rows=[TOP+40,TOP+900];
+   const scene=(x,y,L,levels,outline)=>{const ctx=P.ctx,gy=y+fh*.74;P.clip(x,y,fw,fh,()=>{if(!outline){P.fill(x,y,fw,fh,GRAY(post(.78,levels)));P.fill(x,gy,fw,fh,GRAY(post(.62,levels)))}else P.line(x,gy,x+fw,gy,BL,3);
+     const bx=x+fw*.22,by=gy-105,sx=x+fw*.8,sr=95,cxl=x+fw*.52,cyy=gy-85;
+     if(!outline){castShadow(P,sx,gy,sr,L,{levels});castShadow(P,cxl,gy,60,L,{levels});boxFaces(P,bx,by,[190,190,190],[30*D2R,14*D2R,0],L,levels);box3(P,bx,by,[190,190,190],[30*D2R,14*D2R,0],{c:INKC,lw:1.6});cylShade(P,cxl,cyy,60,80,L,levels);shadeSphere(P,sx,gy-sr,sr,L,{levels,spec:false})}
+     else{box3(P,bx,by,[190,190,190],[30*D2R,14*D2R,0]);P.ell(cxl,cyy-80,60,18);P.line(cxl-60,cyy-80,cxl-60,cyy+80);P.line(cxl+60,cyy-80,cxl+60,cyy+80);P.ell(cxl,cyy+80,60,18,0,BL,3,null,0,Math.PI);P.ell(sx,gy-sr,sr,sr)}})};
+   [[3,[-.7,.6,.5]],[5,[.7,.5,.6]]].forEach(([lv,L],ri)=>{const y=rows[ri];cols.forEach((x,ci)=>{if(ci===0){scene(x,y,L,lv,false);P.rect(x,y,fw,fh,INKC,2.4);P.text(`${lv} values: the answer`,x,y-14,{size:24,weight:650,c:INKC})}
+     else{scene(x,y,L,lv,true);P.rect(x,y,fw,fh,BL,3,[12,10]);P.text(ci===1?`Your turn: ${lv} values, same light`:`Your turn: ${lv} values, light from the ${L[0]<0?"right":"left"}`,x,y-14,{size:24})}});
+    [...Array(lv)].forEach((_,k)=>{const v=k/(lv-1);P.fill(SW-MX-60,y+k*70,60,60,GRAY(v));P.rect(SW-MX-60,y+k*70,60,60,BLF,2)})})}},
+ {id:"silhouettes",t:"Shape-design silhouettes",wk:[3,4,10],daily:true,tag:"Weeks 3–4, 10",
+  why:"artformity's \"Wii Fit method\": draw the pose as one flat filled shape first, so the gesture reads before any detail.",
+  how:"Shaded rows are finished. Below each: fill the pose as one solid shape along the blue line of action. No outlines, no details. Then squint: does it read?",
+  draw(P,rnd){const pick=[...POSE].sort(()=>rnd()-.5).slice(0,6);grid(6,2,{gx:20,gy:20}).forEach(c=>{const p=pick[c.c],J=poseFit(p,c);
+    if(c.r===0){refCell(P,c,p.n);silhouette(P,J,"#6EC1E4")}else{turnCell(P,c);lineOfAction(P,J,BL,5);P.dot(J.hd[0],J.hd[1],.5*J.u,BL,true)}})}},
+ {id:"mannequin",t:"Mannequin from the line of action",wk:[3,4],daily:true,tag:"Weeks 3–4",
+  why:"Build the body from simple forms on top of the gesture: egg ribcage, box pelvis, tubes for limbs, the way artformity drew posed mannequins.",
+  how:"Shaded rows are finished. Below each, build the same mannequin on the blue line of action: head, ribcage, pelvis, then limbs. Joints as circles.",
+  draw(P,rnd){const pick=[...POSE].sort(()=>rnd()-.5).slice(0,6);grid(6,2,{gx:20,gy:20}).forEach(c=>{const p=pick[c.c],J=poseFit(p,c);
+    if(c.r===0){refCell(P,c,p.n);lineOfAction(P,J,BL,4);mannequin(P,J)}else{turnCell(P,c);lineOfAction(P,J,BL,5);P.dot(J.hd[0],J.hd[1],.45*J.u,BL,true)}})}},
+ {id:"refimag",t:"Reference to imagination",wk:[3,4,5,6,7,8],tag:"Weeks 3–8",
+  why:"artformity's anatomy routine: copy a part from a photo, simplify it into forms, then draw it again from imagination at a new angle.",
+  how:"One body part per row. 1: copy from the photo. 2: rebuild it from simple forms. 3: draw it from memory, turned about 45 degrees.",
+  draw(P){const hdr=["1  From the reference","2  Simplified into forms","3  From imagination, turned 45°"],x0=MX,w=(SW-2*MX-2*30)/3,rows=3,y0=TOP+60,h=(BOT-y0-2*24)/3;
+   hdr.forEach((t,i)=>P.text(t,x0+i*(w+30),TOP+36,{size:28,weight:700,c:INKC}));
+   for(let r=0;r<rows;r++)for(let i=0;i<3;i++){const x=x0+i*(w+30),y=y0+r*(h+24);P.rect(x,y,w,h,i===0?BLF:BL,3,i===0?null:[12,10],10);
+    if(i===0)P.text("Paste or copy a photo here",x+w/2,y+h/2,{size:24,align:"center"});
+    if(i===1){const cx=x+w/2,cy=y+h/2,u=h*.2;box3(P,cx,cy-u*.5,[u*1.4,u*1.6,u],[25*D2R,10*D2R,0],{c:BLH,lw:2.4});box3(P,cx,cy+u*1.25,[u*1.3,u*.8,u*.9],[10*D2R,10*D2R,0],{c:BLH,lw:2.4})}
+    if(i===2)P.text("Part: ____________",x+16,y+h-16,{size:22})}}},
+ {id:"limbs",t:"Arms and legs as forms",wk:[4,8],tag:"Weeks 4, 8",
+  why:"Arms and legs as tapered tubes with joints, the shapes artformity filled in during the legs study.",
+  how:"Shaded rows are finished. Below each, build the limb on the dots: a ball at each joint, tapered tubes between, contour lines across to show the turn.",
+  draw(P){const arms=[[[-20,-60]],[[30,80]],[[-90,-100]],[[60,140]],[[10,10]]],legs=[[[0,0]],[[30,-30]],[[-60,10]],[[80,-40]],[[20,60]]];
+   grid(5,4,{gx:18,gy:14}).forEach(c=>{const leg=c.r>=2,ref=c.r%2===0,[a1,a2]=(leg?legs:arms)[c.c][0],D=a=>a*D2R;let u=Math.min(c.w,c.h)*.8;
+    let s=[0,0],e=[Math.sin(D(a1))*(leg?1.9:1.4),Math.cos(D(a1))*(leg?1.9:1.4)],w=[e[0]+Math.sin(D(a2))*(leg?1.85:1.25),e[1]+Math.cos(D(a2))*(leg?1.85:1.25)];
+    {const xs=[s[0],e[0],w[0]],ys=[s[1],e[1],w[1]],bw=Math.max(...xs)-Math.min(...xs)+.9,bh=Math.max(...ys)-Math.min(...ys)+.9,k=Math.min(c.w*.86/bw,(c.h-70)*.9/bh,u),mx=(Math.max(...xs)+Math.min(...xs))/2,my=(Math.max(...ys)+Math.min(...ys))/2;
+     const T=p=>[c.cx+(p[0]-mx)*k,c.y+(c.h-50)/2+(p[1]-my)*k];s=T(s);e=T(e);w=T(w);u=k}
+    const sc=Math.min(1,(c.h-90)/(Math.max(s[1],e[1],w[1])-Math.min(s[1],e[1],w[1])+u*1.4));
+    if(ref)refCell(P,c,c.c===0?(leg?"Legs":"Arms"):"");else turnCell(P,c,c.c===0?"Your turn":"");
+    [s,e,w].forEach(p=>P.dot(p[0],p[1],8,ref?BL:INKC));if(!ref)return;
+    const r1=u*(leg?.42:.3),r2=u*(leg?.27:.22),r3=u*(leg?.17:.14);capsule(P,s,e,r1,r2,{c:INKC,w:3.6});capsule(P,e,w,r2,r3,{c:INKC,w:3.6});P.dot(e[0],e[1],r2*.9,BL,true);
+    [[s,e,r1,r2],[e,w,r2,r3]].forEach(([a,b,ra,rb])=>{for(let k=1;k<4;k++){const t=k/4,m=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],rr=ra+(rb-ra)*t,an=Math.atan2(b[1]-a[1],b[0]-a[0]);P.ell(m[0],m[1],rr*.32,rr,an,BL,2.4,null,-Math.PI/2,Math.PI/2)}});
+    if(sc<0)0})}},
+ {id:"grip",t:"Hands holding shapes",wk:[5,6,7,8],tag:"Weeks 5–8 · 300 hands",
+  why:"artformity's hands challenge ended with hands holding a cup, a bottle and a ball. The shape tells you where every finger goes.",
+  how:"Draw a hand gripping each object. Dots mark where the fingertips touch. Palm box first, fingers wrap the form, thumb opposes them.",
+  draw(P,rnd){const objs=["Cup","Ball","Bottle","Phone","Pencil","Apple","Sword hilt","Mug handle"];grid(4,2,{gx:26,gy:24}).forEach((c,i)=>{turnCell(P,c,objs[i]);const cx=c.cx,cy=c.cy,u=Math.min(c.w,c.h)*.2;
+    if(i===0){cyl(P,cx,cy,u);[[-.8,-.2],[-.85,.2],[-.8,.55],[.7,0]].forEach(([a,b])=>P.dot(cx+a*u,cy+b*u,9,INKC))}
+    if(i===1){P.ell(cx,cy,u*1.1,u*1.1);[[-.2,-1.05],[.35,-1],[.75,-.75],[1,-.3],[-.95,.3]].forEach(([a,b])=>P.dot(cx+a*u,cy+b*u,9,INKC))}
+    if(i===2){P.rect(cx-u*.5,cy-u*.3,u,u*1.6,BL,3,null,u*.2);P.rect(cx-u*.18,cy-u*1.3,u*.36,u,BL,3);[[-.52,.3],[-.52,.6],[-.52,.9],[.52,.2]].forEach(([a,b])=>P.dot(cx+a*u,cy+b*u,9,INKC))}
+    if(i===3){box3(P,cx,cy,[u*1.1,u*2.1,u*.18],[20*D2R,10*D2R,-15*D2R]);}
+    if(i===4){P.line(cx-u*1.6,cy+u*.8,cx+u*1.6,cy-u*.8,BL,5);P.line(cx-u*1.6,cy+u*.8,cx-u*1.9,cy+u*.98,BL,3)}
+    if(i===5){P.ell(cx,cy,u,u*.92);P.line(cx,cy-u*.9,cx+u*.15,cy-u*1.25,BL,3)}
+    if(i===6){P.rect(cx-u*.18,cy-u*1.6,u*.36,u*2.6,BL,3,null,6);P.line(cx-u*.9,cy-u*.9,cx+u*.9,cy-u*.9,BL,6)}
+    if(i===7){cyl(P,cx-u*.3,cy,u*.9);P.ell(cx+u*.8,cy,u*.4,u*.55,0,BL,4,null,-Math.PI/2,Math.PI/2)}});
+   P.text("Hands so far:  ______ / 300",SW-MX,BOT+60,{size:26,align:"right",c:INKC,weight:600})}},
+ {id:"workflow",t:"Workflow study in stages",wk:[8,11],tag:"Weeks 8, 11",
+  why:"artformity's studies of dino_illus, ASK and ericathw: copy a finished anime piece one stage at a time to learn how it was built, not just how it looks.",
+  how:"Pick one finished anime piece. Copy it into the big frame in the order shown, saving a snapshot into each small frame as you finish that stage.",
+  draw(P){const bw=1060,bh=BOT-TOP-40,y=TOP+30;P.rect(MX,y,bw,bh,BL,3);P.text("Final copy",MX+16,y+36,{size:24,weight:650,c:INKC});
+   const st=["1  Gesture and big shapes","2  Clean lines","3  Flat colours, one layer each","4  Shadow: one Multiply layer","5  Light: Add or Screen, rim light","6  Background and colour grade"],x0=MX+bw+50,w=(SW-MX-x0-40)/2,h=(bh-2*40)/3;
+   st.forEach((t,i)=>{const x=x0+(i%2)*(w+40),yy=y+Math.floor(i/2)*(h+40);P.rect(x,yy,w,h,BL,3,[12,10],8);P.text(t,x+14,yy+34,{size:22,c:INKC,weight:600})});
+   P.text("What did they do that you don't?  ________________________________",MX,BOT+60,{size:24,c:INKC})}},
+ {id:"lineweight",t:"Line weight and inking",wk:[11,12],tag:"Weeks 11–12",
+  why:"Clean lineart that feels 3D: thicker where forms overlap and on the shadow side, thinner toward the light.",
+  how:"Shaded row: inked examples with the light top-left. Ink each blue form below with the same rules: StreamLine on, one smooth stroke per line.",
+  draw(P){const xs=[0,1,2,3,4].map(i=>MX+250+i*(SW-2*MX-500)/4),yA=TOP+330,yB=TOP+1180,R=170;
+   P.fill(MX,TOP+40,SW-2*MX,620,TINT);P.text("Finished: thick on the shadow side and where things overlap, thin toward the light",MX+16,TOP+84,{size:24,weight:650,c:INKC});
+   P.rect(MX,TOP+880,SW-2*MX,620,BLH,2,[8,10],12);P.text("Your turn",MX+16,TOP+924,{size:24});
+   const thick=(fn,n=60)=>{const ctx=P.ctx;for(let i=0;i<n;i++){const a=i/n,b=(i+1)/n,[x1,y1,w1]=fn(a),[x2,y2]=fn(b);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);P.s(INKC,w1);ctx.stroke()}};
+   [yA,yB].forEach((y,ri)=>{const ref=ri===0;P.ell(xs[0],y,R,R,0,BL,3);cyl(P,xs[1],y,R*.85);box3(P,xs[2],y,[R*1.2,R*1.2,R*1.2],[35*D2R,22*D2R,0]);P.ell(xs[3]-R*.35,y+R*.2,R*.75,R*.75);P.ell(xs[3]+R*.35,y-R*.15,R*.75,R*.75);cone(P,xs[4],y,R*.85);
+    if(!ref)return;thick(a=>{const t=a*Math.PI*2-2.4;return[xs[0]+Math.cos(t)*R,y+Math.sin(t)*R,2.5+9*Math.max(0,Math.sin(t+.8))]});
+    thick(a=>{const t=a*Math.PI*2;return[xs[3]-R*.35+Math.cos(t)*R*.75,y+R*.2+Math.sin(t)*R*.75,3+8*Math.max(0,Math.sin(t+.8))]});
+    const ctx=P.ctx;ctx.save();ctx.beginPath();ctx.rect(0,0,SW,SHH);ctx.arc(xs[3]-R*.35,y+R*.2,R*.75,0,Math.PI*2,true);ctx.clip("evenodd");thick(a=>{const t=a*Math.PI*2;return[xs[3]+R*.35+Math.cos(t)*R*.75,y-R*.15+Math.sin(t)*R*.75,2.5+6*Math.max(0,Math.sin(t+.8))]});ctx.restore();
+    {const x=xs[1],rx=R*.85*.8,ry=rx*.3,hh=R*.85;P.ell(x,y-hh,rx,ry,0,INKC,3);thick(a=>{const t=Math.PI*a;return[x+Math.cos(Math.PI-t)*rx,y+hh+Math.sin(t)*ry,3+7*a]});P.line(x-rx,y-hh,x-rx,y+hh,INKC,3);P.line(x+rx,y-hh,x+rx,y+hh,INKC,9)}
+    box3(P,xs[2],y,[R*1.2,R*1.2,R*1.2],[35*D2R,22*D2R,0],{c:INKC,lw:4.5});
+    {const x=xs[4],r2=R*.85,rx=r2*.8,ry=rx*.28;P.line(x,y-r2*1.15,x-rx,y+r2,INKC,3);P.line(x,y-r2*1.15,x+rx,y+r2,INKC,8);thick(a=>{const t=Math.PI*a;return[x+Math.cos(Math.PI-t)*rx,y+r2+Math.sin(t)*ry,3+6*a]})}
+    P.text("Thicker under the overlap",xs[3],y+R+80,{size:22,align:"center"});P.text("Thin on the lit side",xs[0],y+R+80,{size:22,align:"center"})});
+   P.arrow(MX+60,TOP+150,MX+150,TOP+240,INKC,4)}},
+];
+
 const SHEETS=[
  {id:"lines",t:"Ghosted lines",wk:[1,2],warm:true,daily:true,tag:"Weeks 1–2 · warm-up",
   why:"Confident, tapered strokes from the shoulder instead of short scratchy ones.",
@@ -868,8 +1095,403 @@ const SHEETS=[
     [1,2].forEach(k=>{P.line(x+fw*k/3,y,x+fw*k/3,y+24,BLF,2.6);P.line(x+fw*k/3,y+fh,x+fw*k/3,y+fh-24,BLF,2.6);P.line(x,y+fh*k/3,x+24,y+fh*k/3,BLF,2.6);P.line(x+fw,y+fh*k/3,x+fw-24,y+fh*k/3,BLF,2.6)});
     P.text(String(r*5+c+1),x+14,y+38,{size:24})}}}
 ];
+SHEETS.push(...SHEETS2);
 const SH=Object.fromEntries(SHEETS.map(s=>[s.id,s]));
 const weekSheets=n=>SHEETS.filter(s=>s.wk.includes(n));
+/* ---------- the 91-day plan ---------- */
+const PL_BOOK={
+ LH:["Drawing the Head and Hands","Andrew Loomis"],FD:["Figure Drawing for All It's Worth","Andrew Loomis"],CI:["Creative Illustration","Andrew Loomis"],FP:["Fun with a Pencil","Andrew Loomis"],
+ HP:["Figure Drawing: Design and Invention","Michael Hampton"],GC:["Color and Light","James Gurney"],BR:["Constructive Anatomy","George Bridgman"],RB:["How to Draw","Scott Robertson"],
+ HT:["Master Guide to Drawing Anime","Christopher Hart"],DB:["Drawabox","free online course"]};
+const PL_URL=l=>l.startsWith("yt:")?"https://www.youtube.com/watch?v="+l.slice(3):l.startsWith("ig:")?"https://www.instagram.com/artformity/reel/"+l.slice(3)+"/":l.startsWith("db:")?"https://drawabox.com/"+l.slice(3):l.startsWith("cp:")?"https://www.ctrlpaint.com/videos/"+l.slice(3):l.startsWith("loa:")?"https://line-of-action.com/practice-tools/app/"+l.slice(4):l;
+const PL_BOOKURL=k=>k==="DB"?"https://drawabox.com/lesson/1":OL(PL_BOOK[k][0]+" "+PL_BOOK[k][1]);
+/* the daily challenge, spiralling: boxes, then hands, then heads, then silhouettes */
+const PL_CH=n=>n<=4?{s:"boxes",t:"Box challenge: 10 boxes",d:"Ghost every line, then extend each edge thinly to check it converges. Write the running total at the bottom: 250 by day 28, like artformity."}
+ :n<=8?{s:"grip",t:"300 hands challenge: 11 hands",d:"5 hands gripping the sheet's objects, 6 from Line of Action's hands mode at 1 minute. Palm box first, thumb mass, fingers on an arc. 300 by day 56."}
+ :n<=10?{s:"headgrid",t:"Head grid: one row of 7 heads",d:"Pick a row of the head rotation grid and fill its blanks: ball, side cut, centre line and brow, jaw, then anime features."}
+ :n<=12?{s:"silhouettes",t:"Silhouettes: 6 poses",d:"6 Line of Action poses at 1 minute as solid shapes, no outlines. Squint: if the action doesn't read, redraw it."}
+ :{s:"mannequin",t:"Mannequins: 3 poses",d:"Line of action first, then head, ribcage, pelvis and limbs. Joints as circles."};
+const PL_WARM={lines:"One page of ghosted lines: plot two dots, ghost the motion 3 times, commit fast. Move from the shoulder, not the wrist.",
+ ellipses:"Half a page of ellipses in planes. Go round each one 2–3 times and keep it touching all four sides.",
+ gesture:"Line of Action: 10 poses at 30 seconds, then 5 at 1 minute. One line of action and the head, nothing else.",
+ rotbox:"One blank row of the box rotation grid, as fast as you can while staying confident.",
+ mannequin:"One blank row of the mannequin sheet.",silhouettes:"One blank row of the silhouette sheet.",
+ lightsphere:"Shade one empty sphere with a light direction of your choice, 3 values only.",heads:"10 Loomis heads at 1 minute each, mixed angles."};
+const PL_WARMS=[0,["lines","ellipses"],["ellipses","lines","rotbox"],["gesture","lines","ellipses"],["gesture","mannequin"],["gesture","lightsphere"],["gesture","lightsphere"],["gesture","heads"],["gesture","heads"],["lines","ellipses","gesture"],["gesture","mannequin"],["gesture","lines"],["gesture","heads"],["gesture","mannequin"]];
+const LOA="loa:figure-drawing",LOAH="loa:hands-feet";
+/* each weekday: t title; d drills [sheet or link, "title|detail", minutes]; r reading [book, chapter, take]; v videos; f free draw [prompt, reference link, label] */
+const PLAN=[
+/* WEEK 1 */{
+ title:"Lines, ellipses and boxes",study:"Drawabox Lesson 1: superimposed and ghosted lines, ellipses in planes, funnels, plotted and rough perspective, rotated boxes. The box challenge starts.",apply:"Free draws built only from confident straight lines and ellipses: objects, a street, a room.",output:"~70 boxes, 12 pages of Lesson 1",
+ tasks:[["study","Lesson 1 lines: superimposed, ghosted lines, ghosted planes","Drawabox quotas: 2, 1 and 2 pages"],["study","Lesson 1 ellipses: tables, ellipses in planes, funnels","2, 2 and 1 pages"],["study","Lesson 1 boxes: plotted, rough, rotated, organic perspective","1, 2, 1 and 2 pages"],["study","Box challenge: 10 boxes every day","Running total at the bottom of the sheet"],["weekend","Saturday: master study of one artformity head","Lines only, with line weight"],["weekend","Sunday: a bedroom in 2-point perspective","Every object built from boxes and cylinders"]],
+ wd:[
+ {t:"Lines: superimposed and ghosted",d:[["lines","Superimposed lines|2 pages: 8 strokes over each line. Start exactly on the dot; let overshoot happen only at the far end.",40],["lines","Ghosted lines|1 page, about 50 lines: plot two dots, ghost the motion 3 times, then commit at full speed.",30]],
+  r:["DB","Lesson 0 ‘Changing your Mindset’, then Lesson 1 ‘Superimposed Lines’ and ‘Ghosted Lines’","The 50% rule: half your time is free drawing. A smooth line that misses beats a wobbly line that hits."],
+  v:[["db:lesson/0/2","Drawabox: Changing your Mindset"],["yt:o1HAVipdsZM","Drawabox: The Levels of the Ghosting Method"]],
+  f:["Your headphones, phone or a game controller from imagination, using only ghosted straight lines and ellipses. No sketchy strokes.","ig:DVjaxXMj1BH","artformity: fundamentals ‘final boss’"]},
+ {t:"Ghosted planes and tables of ellipses",d:[["lines","Ghosted planes|2 pages: four corners, ghost each edge, then the diagonals, a cross through the centre and an ellipse inside.",35],["ellipses","Tables of ellipses|2 pages: split the page into frames and fill each with ellipses that touch each other and the edges. Go round each one 2–3 times.",35]],
+  r:["RB","Ch.5 ‘Ellipses and Rotations’, the opening part ‘Ellipse Basics and Terminology’","An ellipse's minor axis always lines up with the axis of the cylinder it belongs to."],
+  v:[["yt:tHJ3rzk6kno","Drawabox Lesson 1: Ellipses"],["db:lesson/1/tablesofellipses","Drawabox: Tables of Ellipses"]],
+  f:["A stack of cups, a bottle and a can on a table, from imagination. Every top and bottom is an ellipse: check each one's minor axis.","ig:DVu8WQljf_4","artformity: fundamentals"]},
+ {t:"Ellipses in planes and funnels",d:[["ellipses","Ellipses in planes|2 pages: ghost a plane, then an ellipse that touches all four of its sides.",40],["ellipses","Funnels|1 page: a curved arc as the axis, ellipses lined up on it and widening as they come toward you.",30]],
+  r:["RB","Ch.5 ‘Ellipses and Rotations’: placing circles in perspective","A circle in a square becomes an ellipse whose roundness depends on how much the square faces you."],
+  v:[["db:lesson/1/ellipsesinplanes","Drawabox: Ellipses in Planes"],["db:lesson/1/funnels","Drawabox: Funnels"]],
+  f:["A wheel, a clock and a round table, each seen from a different angle. Draw the square plane first, then the ellipse inside it.","ig:DVu8WQljf_4","artformity: fundamentals"]},
+ {t:"Plotted and rough perspective",d:[["perspective","Plotted perspective|1 page in 3 frames: 1-, 2- and 3-point, with a ruler.",30],["perspective","Rough perspective|2 pages, 3 frames each: boxes on a horizon, then extend every edge back to the horizon in another colour to see how far off you were.",40]],
+  r:["RB","Ch.2 ‘Perspective Terminology’ and Ch.3 ‘Perspective Drawing Techniques’","The horizon is your eye level. Every set of parallel lines meets at one vanishing point on it."],
+  v:[["yt:_ym83Cvi3wQ","Marc Brunet: Master basic perspective in 10 min"],["db:lesson/1/roughperspective","Drawabox: Rough Perspective"]],
+  f:["A street corner made of box buildings in 2-point perspective, horizon at a standing person's eye level. Doors and windows are smaller boxes cut in.","ig:Da3Xa_vB7mF","artformity: perspective"]},
+ {t:"Rotated boxes and organic perspective",d:[["rotbox","Box rotation grid|Copy one reference row, then fill its blank row: 7 boxes turning from −60° to +60°.",35],["boxes","Organic perspective|1 page: boxes floating through space, shrinking as they go back, overlapping each other.",35]],
+  r:["FD","Ch. III ‘Block Forms, Planes, Foreshortening, and Lighting’: ‘Block Forms Help to Develop Your Sense of Bulk’ (p.70)","Think of every form as a block first. Anatomy goes on top later."],
+  v:[["yt:Oz98L4Fyxoo","Drawabox: Rotated Boxes"],["db:lesson/1/organicperspective","Drawabox: Organic Perspective"]],
+  f:["A pile of crates and books tumbling off a shelf, each one turned a different way.","ig:DVkyEUADfKv","artformity: box challenge"]}],
+ sat:{k:"master",t:"Master study: one artformity head in clean lineart",x:"Pick a finished anime head from artformity's posts and copy it side by side (allowed today). 1) Gesture of head and neck. 2) Ball and jaw. 3) Features. 4) Clean lineart on a new layer, StreamLine 30%, thicker where forms overlap. Flip the canvas every 15 minutes.",
+  r:["LH","Part One ‘Men's Heads’, Plates 1–3: ‘The basic shape is a flattened ball’, ‘The all-important cross on the ball’, ‘The cross and the middle line determine the pose’","Next week starts here: the head is a ball with a cross on it."],v:[["yt:wAOldLWIDSM","Proko: Quickly Draw Heads with the Loomis Method, Part 1"]],ref:["ig:DfERMojNsNO","artformity: how I did it"]},
+ sun:{k:"mini",t:"Mini-illustration: a bedroom in 2-point perspective",x:"Bed, desk, shelves and a chair, all built from boxes and cylinders on one horizon. Ghosted lines only, then thicker line weight on the outside edges.",ref:["ig:Da3Xa_vB7mF","artformity: perspective"]}},
+/* WEEK 2 */{
+ title:"Forms and the head",study:"Drawabox Lesson 2 forms (arrows, sausages, form intersections), then the Loomis head, the head rotation grid and the planes of the head.",apply:"Heads of your own character from every angle, construction left visible.",output:"~70 boxes, 100+ heads",
+ tasks:[["study","Organic arrows and sausages with contour lines","2 + 2 pages"],["study","Form intersections","2 pages"],["study","Loomis heads: the ball, the cross, the jaw","Plates 1–3 and 9–11"],["study","Fill the whole head rotation grid","21 heads"],["study","Box heads and planes sheet","Front plane lines on every box"],["weekend","Saturday: master study of a head-rotation page","Same face, 6 angles"],["weekend","Sunday: your character's head at 3 angles","Construction visible"]],
+ wd:[
+ {t:"Organic arrows and sausages",d:[["db:lesson/2/organicarrows","Organic arrows|2 pages: ribbons flowing through space. Compress the zigzags as they go back and add overlaps.",35],["db:lesson/2/contourlines","Sausages with contour lines|1 page with contour ellipses, 1 page with contour curves. Equal-sized ends; contours get rounder as they turn away.",35]],
+  r:["DB","Lesson 2: ‘Organic Arrows’ and ‘Sausages with Contour Lines’","Contour lines describe the surface, not the outline: they are the cheapest way to make a form feel solid."],
+  v:[["yt:y5By0Q_XFBM","Drawabox Lesson 2: Sausages with Contour Lines"]],
+  f:["A dragon or snake coiling around a pillar. Its body is one long sausage; add contour lines to show it turning.","ig:DVu8WQljf_4","artformity: fundamentals"]},
+ {t:"Form intersections",d:[["db:lesson/2/formintersections","Form intersections|2 pages: boxes, cylinders, spheres and cones piled together. Draw the line where each pair meets.",40],["ellipses","Cylinders in boxes|1 page from the 250 Cylinder Challenge: the box first, then the cylinder inside. Check that the ellipse minor axes line up with the cylinder's axis.",30]],
+  r:["RB","Ch.6 ‘Working with Volume’","Complex objects are primitive boxes and cylinders combined and cut."],
+  v:[["yt:3uEtdDvK6Xo","Proko: Structure Basics, Making Things Look 3D"],["db:lesson/250cylinders","Drawabox: 250 Cylinder Challenge"]],
+  f:["A small robot or spaceship built only from primitives: box body, cylinder joints, sphere head.","ig:DVjaxXMj1BH","artformity: fundamentals ‘final boss’"]},
+ {t:"The Loomis head",d:[["heads","Loomis head angles|Copy each reference head into its blank, then 10 more of your own at mixed angles.",40],["heads","Ball, cut, cross|20 heads at 1 minute each: ball, side-plane ellipse, centre line, brow line. No features.",30]],
+  r:["LH","Plates 1–3: ‘The basic shape is a flattened ball’, ‘The all-important cross on the ball’, ‘The cross and the middle line determine the pose’","The cross on the ball fixes where the head points before anything else goes on."],
+  v:[["yt:wAOldLWIDSM","Proko: Loomis Method, Part 1"],["yt:JC2ZppKHCqU","Proko: Loomis Method, Part 2"]],
+  f:["Five heads of one anime character looking in five directions. Keep the construction lines visible in blue.","ig:DVu8WQljf_4","artformity: fundamentals"]},
+ {t:"Head rotation grid",d:[["headgrid","Eye-level row|Copy all 7 references in the eye-level row.",40],["headgrid","Seen from below|Fill the 7 blanks of the ‘seen from below’ row.",30]],
+  r:["LH","Plates 9–11: ‘Basic and secondary planes of the head’, ‘Tilting the head’, ‘Perspective in drawing the head’","When the head tilts up, the brow line curves up and the jaw looks shorter."],
+  v:[["yt:1EPNYWeEf1U","Proko: How to Draw the Head from Any Angle"]],
+  f:["A character looking up at the sky, head tilted back and seen from below. Ball and jaw first, features last.","ig:DYYVIrht5c7","artformity: fundamentals to anatomy"]},
+ {t:"Box heads and planes",d:[["planes","Box heads and planes|Copy one reference row, then cut the same brow, nose and mouth lines into its blank boxes.",40],["headgrid","Seen from above|Fill the 7 blanks of the ‘seen from above’ row.",30]],
+  r:["HP","‘Head Drawing’: Step 1 ‘The Sphere’ through Step 9 ‘Denture Sphere’, then ‘The Profile’","A modern Loomis in 9 steps: each step adds one plane, so you always know what to draw next."],
+  v:[["yt:z4ZLkyTuX_w","Proko: Head, front view"],["yt:yS6R2l8t8wo","Proko: Head, side view"]],
+  f:["An angry character in 3/4 view from below. Start as a box head, then round it off.","ig:DYYVIrht5c7","artformity: fundamentals to anatomy"]}],
+ sat:{k:"master",t:"Master study: the same face at 6 angles",x:"Copy a head-rotation page or turnaround of an anime face, side by side. Draw the ball and cross under every head first, then the features on top. Note where the eyes and ears sit at each angle.",
+  r:["LH","Part Two ‘Women's Heads’, Plate 40: ‘Constructing the female head’","The closest Loomis gets to anime faces: softer jaw, smaller nose, larger eyes on the same skeleton."],v:[["yt:x_v5bHfQgUI","Marc Brunet: How to Draw Anime Faces from Any Angle"]],ref:["ig:DYYVIrht5c7","artformity: fundamentals to anatomy"]},
+ sun:{k:"mini",t:"Mini-illustration: your character at 3 angles",x:"Three heads of your own character: 3/4 from above, profile, and looking up. Construction lines in blue on their own layer, clean lineart on top.",ref:["ig:DVu8WQljf_4","artformity: fundamentals"]}},
+/* WEEK 3 */{
+ title:"Features, gesture and silhouettes",study:"Eyes, noses, mouths and ears as structures from several angles, realistic first and then anime. Then gesture and shape-design silhouettes (artformity's ‘Wii Fit’ method).",apply:"Faces where the features wrap around the head; poses that read as silhouettes.",output:"~70 boxes, 150+ gestures",
+ tasks:[["study","Eyes on the ball at 5 angles","Features sheet, eye row"],["study","Noses as wedges, mouths on the muzzle","Features sheet, rows 2 and 3"],["study","8 expressions of one character","Plates 27–28"],["study","Gesture: 30-second and 1-minute poses daily","Line of Action"],["study","Shape-design silhouettes","The ‘Wii Fit’ method"],["weekend","Saturday: master study of a full-body pose","Silhouette first"],["weekend","Sunday: head turnaround plus one full pose","Your own character"]],
+ wd:[
+ {t:"The eye as a ball",d:[["features","Eye row|Copy the 5 eye angles: the lids are thick and wrap around the ball.",35],["eyes","Eyes and hair clumps|The eyes half of the sheet.",35]],
+  r:["LH","Plate 24 ‘Mechanics of the eyes’, and Bridgman ‘Constructive Anatomy’: ‘The Eye’ (p.130)","The eye is a ball. The lids sit on it, so their shape changes with every angle."],
+  v:[["yt:TtrqSIhZR_Y","Proko: How to Draw an Eye, Step by Step"],["yt:LIykey9umVk","Sinix: Anatomy Quick Tips, Eyes"]],
+  f:["Your character's eyes on 5 head angles, each placed in a box head first, the way artformity did in their eyes arc.","ig:DV7rg6vjY7e","artformity: eyes arc"]},
+ {t:"Nose and mouth",d:[["features","Nose row|5 noses as wedges inside their boxes. Plane changes first, details last.",35],["features","Mouth row|5 mouths whose centre line follows the curve of the muzzle.",35]],
+  r:["LH","Plates 23, 25, 26: ‘Mechanics of the mouth’, ‘Movement of the lips’, ‘Construction of the nose and the ear’","The mouth sits on a cylinder: its centre line curves with the barrel of the muzzle."],
+  v:[["yt:_HDyk4dy7kc","Sinix: Anatomy Quick Tips, Noses"],["yt:EdLBGJ4wjFA","Sinix: Anatomy Quick Tips, Mouths"],["yt:nWZZ3SFmDS8","Proko: How to Draw a Nose"]],
+  f:["One realistic eye, nose and mouth from a photo, then the same three simplified into anime style beside each.","ig:DV4VT2AEpY8","artformity: realism features into anime"]},
+ {t:"Ears and expressions",d:[["heads","Expression heads|8 heads of the same character: happy, angry, sad, shocked, smug, scared, laughing, crying.",45],["heads","Alignment check|10 heads checking that the ear sits between the brow and the base of the nose.",25]],
+  r:["LH","Plates 27–28 ‘Expression: the laugh’ and ‘Various expressions’; Hart, Ch.1 ‘Everything You Need to Know About Drawing the Head’","Expressions move the brows, lids and mouth; the skull underneath never changes."],
+  v:[["yt:x_v5bHfQgUI","Marc Brunet: Anime Faces from Any Angle"],["yt:Yqgw_iMWwlw","Proko: How to Draw Ears"]],
+  f:["An expression sheet for your character: 6 emotions, same head angle, so only the features change.","ig:DfERMojNsNO","artformity: how I did it"]},
+ {t:"Gesture",d:[["gesture","30-second and 1-minute poses|20 poses at 30 seconds, 10 at 1 minute on Line of Action. One line of action and the head only.",40],["gesture","2-minute poses|5 poses at 2 minutes: add the ribcage and pelvis masses.",30]],
+  r:["HP","‘Gesture Drawing’ and ‘The Spine’","Gesture is the rhythm of the spine. Exaggerate the curve; play straights against curves."],
+  v:[["yt:74HR59yFZ7Y","Proko: How to Draw Gesture"],[LOA,"Line of Action: figure drawing"]],
+  f:["A character dancing, from imagination. Line of action first, then the body around it.","ig:DXbGa7IDcjB","artformity: shape design and flow"]},
+ {t:"Shape-design silhouettes",d:[["silhouettes","Silhouette sheet|Copy the 6 references, then fill the blank row along each blue line of action.",40],["silhouettes","Silhouettes from photos|10 more from Line of Action at 1 minute each, solid fill only.",30]],
+  r:["HP","‘Center of Gravity’ and ‘The ‘About To...’ Pose’","A pose reads if its silhouette reads. Squint: can you tell what they're doing?"],
+  v:[[LOA,"Line of Action: figure drawing"]],
+  f:["Three silhouettes of your character mid-action (throwing, jumping, crouching). Pick the clearest and draw the character inside it.","ig:DXYaRz3DTYl","artformity: the ‘Wii Fit’ method"]}],
+ sat:{k:"master",t:"Master study: an anime full-body pose",x:"Copy one full-body anime character side by side. First a solid silhouette, then the line of action through it, then the mannequin, then the clean lines. Compare your silhouette with the original's before going on.",
+  r:["FD","Ch. VIII ‘Balance, Rhythm, Rendering’: ‘Rhythm’ (p.136)","Rhythm is the flow from one curve into the next across the whole figure."],v:[["yt:tSyGOZjTs5A","Proko and Steven Hampton: The 16 Line Gesture Method"]],ref:["ig:DXbGa7IDcjB","artformity: shape design and flow"]},
+ sun:{k:"mini",t:"Mini-illustration: head turnaround plus one pose",x:"Your character's head from the front, 3/4 and profile, lined up on the same guide lines, plus one full-body gesture pose drawn on top of a silhouette.",ref:["ig:DXYaRz3DTYl","artformity: the ‘Wii Fit’ method"]}},
+/* WEEK 4 */{
+ title:"Mannequin, torso, limbs, hands and folds",study:"The bean and robo bean, the mannequin on a line of action, proportions and landmarks, torsos from reference to imagination, arms and legs as forms, hands as boxes, the seven folds.",apply:"Constructed characters whose clothes and hands follow the body underneath.",output:"250 boxes done, Checkpoint 1",
+ tasks:[["study","Bean and robo bean: 20 + 10","Ribcage and pelvis twist"],["study","Mannequin on the line of action, with proportions","Landmarks: nipples, navel, crotch at half height, knees"],["study","Torsos: reference, forms, then imagination","3 per day"],["study","Arms and legs as forms","Elbow and knee overlaps"],["study","20 box hands and the seven folds","Plates 78–80"],["apply","Box challenge finished: 250 boxes","Keep going to 300 if you like"],["weekend","Saturday: master study of a half-body piece","Mannequin underneath first"],["checkpoint","Checkpoint 1: full-body character from imagination","Lineart only. Pose reference allowed"]],
+ wd:[
+ {t:"Bean and robo bean",d:[["torso","Ribcage and pelvis twists|The whole sheet: twist and bend between the two masses.",35],["torso","Beans|20 beans at 1 minute each (squash one side, stretch the other), then 10 robo beans.",35]],
+  r:["FD","Ch. I ‘The Approach to Figure Drawing’: ‘We Begin to Draw: First the Mannikin Frame’ and ‘Adding Bulk to the Frame’","A frame first, then bulk. Never start with the outline."],
+  v:[["yt:NTbi5b8XeC0","Proko: Drawing Faster with the Bean"],["yt:yqxPHew5bGQ","Proko: Structure in the Body, Robo Bean"]],
+  f:["A robot mannequin in a dynamic pose, lit from one side, like artformity's robot figures.","ig:DYYVIrht5c7","artformity: fundamentals to anatomy"]},
+ {t:"Mannequin and proportions",d:[["mannequin","Mannequin from the line of action|Fill the blank row: head, ribcage, pelvis, then limbs, joints as circles.",40],["proportions","7.5-head figures|Mark the landmarks: nipples, navel, crotch at half height, knees.",30]],
+  r:["FD","‘Drawing the Mannikin from Any Viewpoint’ (p.48) and ‘Landmarks You Should Know’ (pp.50–51); Hart, Ch.2 ‘Basic Body Proportions’","The same few landmarks place every body, realistic or anime."],
+  v:[["yt:1J7RQvKnWf4","Proko: How to Draw Accurate Proportions"]],
+  f:["Your character jumping: as a mannequin first, then clothed on a new layer.","ig:DXqdRnKjZhW","artformity: anatomy landmarks"]},
+ {t:"Torso: reference to imagination",d:[["refimag","Reference to imagination|3 torsos: copy from a photo, simplify into forms, then draw it from memory turned 45°.",50],["torso","Twist and bend|5 torso studies with contour lines across the chest and belly.",20]],
+  r:["BR","‘Masses and Movements of the Body’ (p.12) and ‘The Torse’ (p.158); Hampton ‘Rib Cage and Pelvis’","Head, ribcage and pelvis are three blocks that tilt and twist against each other."],
+  v:[["yt:PRM7pT-Yric","Proko: How to Draw Pecs"]],
+  f:["A torso from imagination: your character stretching, arms overhead.","ig:DXNV3ZGEmQO","artformity: torso from reference to imagination"]},
+ {t:"Arms and legs as forms",d:[["limbs","Arms and legs as forms|Fill both blank rows: a ball at each joint, tapered tubes between, contour lines across.",40],["limbs","Overlaps|10 elbows and knees from reference, showing which form goes in front.",30]],
+  r:["HP","‘Arms and Legs’; Bridgman ‘The Arm’ (p.69) and ‘The Leg’ (p.180)","Limbs aren't straight tubes: the masses alternate from side to side down the arm and leg."],
+  v:[["yt:z3fG6F_pi6M","Sinix: Anatomy Quick Tips, Arms"],["yt:VFTA4vFQVpM","Proko: How to Draw Legs, Bones"]],
+  f:["Your character sitting cross-legged on the floor, then sitting on a chair.","ig:DXqdRnKjZhW","artformity: anatomy landmarks"]},
+ {t:"Hands and folds",d:[["hands","Hands on a box|20 mitten or box hands: palm box, thumb mass, fingers on an arc.",35],["folds","The seven folds|Pipe, zigzag, spiral, half-lock, diaper, drop and inert, one row each.",35]],
+  r:["LH","Part Five ‘Hands’, Plates 78–80: ‘Block forms of the hand’, ‘Proportions of the hand’, ‘Construction of the hand’; Hampton ‘Drapery’","Hands are a box with tubes; folds come from where cloth is pinned and pulled."],
+  v:[["yt:UfWj-faaGCc","artformity: the resources I used to learn hands"],["yt:vIO4ODhm0tc","Sinix: Clothing Folds and You"]],
+  f:["A character in a hoodie with one hand in a pocket and the other holding a drink.","ig:DXAPDFwktlm","artformity: hands resources"]}],
+ sat:{k:"master",t:"Master study: an anime half-body piece",x:"Copy a half-body anime piece side by side, but draw the mannequin underneath first: ribcage, pelvis, arm tubes, box hands. Then the clothes and folds, then clean lineart.",
+  r:["FD","Ch. XI ‘The Head, Hands, and Feet’","How Loomis fits hands and feet into the whole figure."],v:[["yt:YcM5PHft0EQ","David Finch: How To Draw Hands"]],ref:["ig:DXNV3ZGEmQO","artformity: torso from reference to imagination"]},
+ sun:{k:"check",t:"Checkpoint 1: a full-body character from imagination",x:"Your own character, full body, in a clear pose. Silhouette, then mannequin, then clothes, then clean lineart. A pose reference is allowed; tracing isn't. Then put it next to your day-1 drawing.",ref:["ig:DfERMojNsNO","artformity: how I did it"]}},
+/* WEEK 5 */{
+ title:"Values",study:"The value scale, light on a sphere (the seven parts), cast and occlusion shadows, 3- and 5-value still lifes, values on the head. artformity: ‘everything changed once I learned values’.",apply:"Grayscale studies and grayscale portraits of your character with one clear light.",output:"~80 hands, 20+ value studies",
+ tasks:[["study","Value scale, then 3-value thumbnails","9 steps, then from memory"],["study","Light on a sphere: all seven parts","Light, halftone, core, reflected, cast, occlusion, highlight"],["study","3-value and 5-value still lifes","Flat grays, no blending"],["study","One head lit 4 ways","Front, 3/4, rim, from below"],["apply","300 hands challenge: 11 a day","Tally on the grip sheet"],["weekend","Saturday: grayscale master copy","A plaster cast or a grayscale portrait"],["weekend","Sunday: grayscale bust with one dramatic light","Your character"]],
+ wd:[
+ {t:"The value scale",d:[["values","Value scale and forms|A 9-step scale, then again from memory. Check with the colour picker that the steps are even.",35],["cp:painting-flat-values","3-value thumbnails|10 thumbnails at 2 minutes each of anime screenshots: only black, middle gray and white.",35]],
+  r:["CI","Part Two ‘Tone’: ‘The Four Properties of Tone Explained’","Value does the work that colour gets the credit for."],
+  v:[["cp:why-practice-in-grayscale","Ctrl+Paint: Why practice in grayscale"],["cp:painting-flat-values","Ctrl+Paint: Painting flat values"]],
+  f:["An anime screenshot you love, repainted small in 3 flat grays.","ig:DbpWbK4tHlR","artformity: values"]},
+ {t:"Light on a sphere",d:[["lightsphere","Labelled sphere|Study the seven parts, then shade the 3 empty spheres with the light from each arrow.",40],["lightsphere","Same light, every form|Sphere, cylinder, box and cone under one light.",30]],
+  r:["GC","Ch.3 ‘Light and Form’: ‘The Form Principle’ (p.46) and ‘Separation of Light and Shadow’ (p.48)","Keep everything in light clearly lighter than everything in shadow."],
+  v:[["yt:xcCJ2CU-bFw","Marco Bucci: Light and Shadow"],["cp:form-value-and-light","Ctrl+Paint: Form, value and light"]],
+  f:["An apple, a mug and a ball on a table, one window light from the left. Grayscale only.","ig:DdwkU5_NMGR","artformity: fundamentals recap"]},
+ {t:"Cast and occlusion shadows",d:[["stilllife","3-value still life|The top row: fill each frame with flat grays only.",40],["lightsphere","One sphere, 6 lights|Draw 6 circles yourself and light each from a different direction.",30]],
+  r:["GC","‘Cast Shadows’ (p.50) and ‘Occlusion Shadows’ (p.54)","Cast shadows are darkest and sharpest where the object touches the ground."],
+  v:[["cp:shadow-shapes","Ctrl+Paint: Shadow shapes"],["cp:hard-and-soft-shadow-edges","Ctrl+Paint: Hard and soft shadow edges"]],
+  f:["Your character's head as a grayscale planes study, lit from above.","ig:DbpWbK4tHlR","artformity: values"]},
+ {t:"Five values",d:[["stilllife","5-value still life|The bottom row: five flat grays.",40],[null,"Grayscale photo study|20 minutes on a photo of your room or desk, then 10 minutes fixing the biggest value mistake.",30]],
+  r:["GC","‘Half Shadow’ (p.52) and ‘Reflected Light’ (p.66)","Reflected light is still part of the shadow: it never gets as light as the lit side."],
+  v:[["yt:BTYGWfiZnMA","Marco Bucci: Essential Values"]],
+  f:["A grayscale study of a plaster cast or statue photo in 5 values.","ig:DdwkU5_NMGR","artformity: fundamentals recap"]},
+ {t:"Values on the head",d:[["celshade","Two-tone light|The whole sheet: one light, one shadow shape per head.",35],["heads","One head, 4 lights|The same mannequin head lit from the front, 3/4, behind and below.",35]],
+  r:["GC","‘Three-Quarter Lighting’ (p.56) and ‘Light from Below’ (p.64)","The shadow shape follows the planes of the head: brow, cheekbone, nose, under the jaw."],
+  v:[["yt:bVFI_wDwiTI","Proko: Painting Light and Form"]],
+  f:["A grayscale portrait of your character with one dramatic light.","ig:DdwkU5_NMGR","artformity: fundamentals recap"]}],
+ sat:{k:"master",t:"Master study: a grayscale portrait or plaster cast",x:"Copy a classical plaster cast photo or a grayscale anime portrait. Block in 3 values, then 5, then soften only the edges that turn gradually. Squint at both side by side every 15 minutes.",
+  r:["FD","Ch. IV ‘Drawing the Live Figure’: ‘Grouping Shadow Masses’ and ‘The Main Values Stated’","Join small shadows into big shapes before rendering anything."],v:[["cp:sketching-value","Ctrl+Paint: Sketching value"]],ref:["ig:DdwkU5_NMGR","artformity: fundamentals recap"]},
+ sun:{k:"mini",t:"Mini-illustration: a grayscale bust with one dramatic light",x:"Your character from the chest up, one light (try 3/4 from above). Flat gray base, one Multiply layer for the shadow shape, then a few soft halftones.",ref:["ig:DbpWbK4tHlR","artformity: values"]}},
+/* WEEK 6 */{
+ title:"Cel shading and the baseline redraw",study:"Two-tone cel shading that follows the form, a third tone for occlusion, rim light, folds in value, shadows grouped on the full body, line weight.",apply:"Cel-shaded grayscale characters. Saturday: redraw your day-1 drawing.",output:"~160 hands, baseline redraw",
+ tasks:[["study","10 heads in two tones, then add occlusion","One light direction"],["study","Folds with shadow shapes","3 shirts on mannequins"],["study","Rim light on heads and forms","Edge lighting"],["study","Line weight and inking","Thick on the shadow side"],["apply","Hands challenge: 11 a day","Keep the tally"],["weekend","Saturday: redraw your day-1 drawing","Same idea, everything you've learned"],["weekend","Sunday: cel-shaded bust, compared with the baseline","Write down three changes"]],
+ wd:[
+ {t:"Two-tone cel shading",d:[["celshade","Two tones|10 heads, one light, a hard shadow edge that follows the form.",45],["celshade","Occlusion|Add a third, darker tone where forms press together on 5 of them.",25]],
+  r:["HT","Ch.6 ‘Shading and Color’; re-read Gurney ‘Separation of Light and Shadow’ (p.48)","Cel shading is the light/shadow split with nothing else: the shape of the shadow is the whole drawing."],
+  v:[["yt:93lmcrNqhXc","Marc Brunet: How to color your drawings (cel shading)"]],
+  f:["Your character, half body, flat colours plus one Multiply shadow layer.","ig:DfERMojNsNO","artformity: how I did it"]},
+ {t:"Folds in value",d:[["folds","Folds with shadows|One row of each fold type, now with its shadow shape.",35],[null,"Shirts on mannequins|3 mannequins wearing shirts: tension points first (shoulders, elbows), then folds radiating from them.",35]],
+  r:["FD","Ch. XII ‘The Complete Figure in Costume’: ‘Rendering Drapery’ and ‘Draw the Halftones and Shadows’","Folds start at tension points; between them, the cloth hangs."],
+  v:[["yt:mFxOAO7yW14","Proko: The Easy Way to Shade Folds"],["yt:hMBL4ifwJoo","Proko: Intro to Drawing Drapery"]],
+  f:["A character in a big coat with the wind blowing, cel-shaded in grays.","ig:DfERMojNsNO","artformity: how I did it"]},
+ {t:"Rim light",d:[["celshade","Rim light|Add a thin bright rim on 5 of your two-tone heads, on the side away from the main light.",35],["lightsphere","Back light|Spheres and forms with the light behind them.",35]],
+  r:["GC","‘Edge Lighting’ (p.60)","A rim light hugs the silhouette and is thinnest where the form turns away fastest."],
+  v:[["yt:ZJkIaMECW6c","Sinix: Improve Your Art with Better Shadows"]],
+  f:["A backlit character against a sunset, mostly in shadow, with a bright rim.","ig:DbpWbK4tHlR","artformity: values"]},
+ {t:"Shadows on the full body",d:[["values","Grouped shadows|5 full-body poses in just 2 values: join small shadows into big shapes.",40],["mannequin","Shaded mannequins|3 mannequins with one light and a cast shadow on the floor.",30]],
+  r:["FD","Ch. IV: ‘Grouping Shadow Masses’ and ‘The Main Values Stated’","A figure in 2 values should already look lit."],
+  v:[["yt:cfLKHbmhCIY","Marc Brunet: Shading exercises to paint like 3D renders"]],
+  f:["A full-body figure in grayscale with one light and a simple floor shadow.","ig:DdwkU5_NMGR","artformity: fundamentals recap"]},
+ {t:"Line weight",d:[["lineweight","Line weight and inking|Ink each blue form with the rules from the shaded row.",35],[null,"Re-ink|Ink your best figure from week 4 again: thick on the shadow side and under overlaps, thin toward the light.",35]],
+  r:["CI","Part One ‘Line’: ‘Overlapping Line and Areas the First Principle of Composition’","Overlaps are the strongest depth cue you have. Line weight makes them obvious."],
+  v:[["yt:6saMo08Lm2o","Marc Brunet: My secret to drawing eyes"]],
+  f:["Clean lineart of a new pose of your character with deliberate line weight.","ig:DfERMojNsNO","artformity: how I did it"]}],
+ sat:{k:"redraw",t:"Baseline redraw: your day-1 drawing, again",x:"Redraw the half-body character you drew on day 1: same idea, same time limit, no reference for the character. Use everything: construction, features, mannequin, line weight and a 2-value shadow. Log it with the Checkpoint tag.",
+  r:["HT","Ch.5 ‘Developing a Sense of Style’","Style comes from the choices you repeat, not from copying one artist."],v:[["yt:emcO79uteN4","Ethan Becker: Drawing Better Faster, How to Practice"]],ref:["ig:DfERMojNsNO","artformity: how I did it"]},
+ sun:{k:"mini",t:"Mini-illustration: cel-shaded bust, then compare",x:"A cel-shaded grayscale bust of your character with rim light. Then put day 1, today's redraw and this piece side by side and write down the three biggest changes.",ref:["ig:DbpWbK4tHlR","artformity: values"]}},
+/* WEEK 7 */{
+ title:"Colour and anime rendering",study:"Hue, value and chroma; local colour; hue-shifting shadows and lights; rendering anime eyes, hair and skin.",apply:"Colour cel-shaded characters with rendered eyes, hair and skin.",output:"~240 hands, a colour bust",
+ tasks:[["study","Hue-shift swatches and value-matched colours","Check in grayscale"],["study","Warm light, cool shadow","And the reverse"],["study","Render 10 anime eyes","Iris gradient, lid shadow, catch-light"],["study","Hair: clumps, shade, specular band","5 hairstyles"],["study","Skin: the warm terminator","Colour zones of the face"],["weekend","Saturday: repaint one artformity colour piece","Layer by layer"],["weekend","Sunday: colour cel-shaded bust","Your character"]],
+ wd:[
+ {t:"Colour basics",d:[["colour","Hue-shift swatches|The whole sheet.",35],[null,"Value-matched swatches|5 different colours at exactly the same value. Check with a black-and-white Color layer on top.",35]],
+  r:["GC","Ch.4 ‘Elements of Color’: ‘Rethinking the Color Wheel’ (p.74), ‘Chroma and Value’ (p.76), ‘Local Color’ (p.78)","Every colour is three numbers: hue, value and chroma. Get the value right and the colour can be almost anything."],
+  v:[["yt:68eC42S_FNc","Marc Brunet: Basic Color Theory"],["yt:VoUA8U0xxSY","Marco Bucci: The Simple Color Lesson"]],
+  f:["Recolour your week-6 grayscale bust: a Gradient Map first, then fix the colours by hand.","ig:DdwkU5_NMGR","artformity: fundamentals recap"]},
+ {t:"Hue shifting",d:[["colour","Shift the shadows|1 page: shadows shifted toward the ambient colour, lights toward the light colour.",40],["celshade","Two tones in colour|5 heads cel-shaded in colour with hue-shifted shadows.",30]],
+  r:["GC","Ch.6 ‘Color Relationships’: ‘Warm and Cool’ (p.112); ‘Colored Light Interactions’ (p.114)","If the light is warm, the shadow leans cool, and the other way round."],
+  v:[["yt:gwLQ0cDb4cE","Marco Bucci: Understanding Shadow Colors"],["cp:observing-color-relativity","Ctrl+Paint: Observing colour relativity"]],
+  f:["Your character twice: in warm sunlight and in cool moonlight.","ig:DfERMojNsNO","artformity: how I did it"]},
+ {t:"Rendering eyes",d:[["eyes","Eyes half, in colour|Iris gradient, upper-lid shadow on the eyeball, catch-light.",40],["eyes","10 more eyes|Different shapes and colours, all rendered.",30]],
+  r:["GC","Ch.9 ‘Surfaces and Effects’: ‘Specular Reflections’ (p.162) and ‘Highlights’ (p.164)","The eyeball is wet glass: one sharp highlight in the direction of the light."],
+  v:[["yt:6saMo08Lm2o","Marc Brunet: My secret to drawing eyes"],["yt:LIykey9umVk","Sinix: Anatomy Quick Tips, Eyes"]],
+  f:["A close-up of your character's face where the eyes carry the drawing.","ig:DV7rg6vjY7e","artformity: eyes arc"]},
+ {t:"Rendering hair",d:[["eyes","Hair clumps half|Block the clumps, shade each clump as a form, add one specular band.",40],[null,"5 hairstyles|Short, long, ponytail, curly, messy: all rendered the same way.",30]],
+  r:["GC","‘The Hair Secret’ (p.158)","Paint hair as big masses with light and shadow first; individual strands come last and only a few."],
+  v:[["yt:lgiXXrl1zrs","Marc Brunet: Anime Hair Coloring Guide"],["yt:88khFjZwkl0","Sinix: Anatomy Quick Tips, Hair"],["yt:U_cODl3Iggg","Marc Brunet: The easy way to draw hair"]],
+  f:["Your character with wind-blown hair, rendered.","ig:DfERMojNsNO","artformity: how I did it"]},
+ {t:"Rendering skin",d:[["colour","Skin swatches|Base, shadow, warm red terminator, light, blush.",30],["celshade","3 rendered faces|Cel shadow plus soft blending only on the cheeks, nose and lips.",40]],
+  r:["GC","‘Subsurface Scattering’ (p.154) and ‘Color Zones of the Face’ (p.156)","Skin glows red where light turns into shadow; the face is yellower on the forehead, redder in the middle, cooler at the jaw."],
+  v:[["yt:V_E1ARR_AAg","Sinix: Anatomy Quick Tips, Skin"],["yt:Y9uqULymRcw","Marco Bucci: The Egg Jordan exercise for skin tones"]],
+  f:["A rendered portrait: cel shadows plus soft blending only on the cheeks and lips.","ig:DfERMojNsNO","artformity: how I did it"]}],
+ sat:{k:"master",t:"Master study: repaint one artformity colour piece",x:"Colour-pick a finished artformity colour piece and repaint it layer by layer: flats, Multiply shadow, Add or Screen light, then rendering. Save a screenshot after each layer so you can compare stages.",
+  r:["CI","Part Three ‘Color’: ‘Color Is Strongest in the Light’ and ‘Look for Color on the Edge of Light’","The most saturated colour sits right where light turns to shadow."],v:[["yt:UNvUzb-nZXM","Marc Brunet: My full cel-shading process"]],ref:["ig:DfERMojNsNO","artformity: how I did it"]},
+ sun:{k:"mini",t:"Mini-illustration: a colour cel-shaded bust",x:"Your character from the chest up, in colour: flats, hue-shifted shadow, rim light, rendered eyes and hair.",ref:["ig:DfERMojNsNO","artformity: how I did it"]}},
+/* WEEK 8 */{
+ title:"Lighting and workflow study",study:"Light sources: sun, overcast, window, candle, backlight, spotlight, golden hour. Colour scripting. Copy an anime artist's workflow stage by stage.",apply:"One character under many lights, then a dramatic rendered piece.",output:"300 hands done, Checkpoint 2",
+ tasks:[["study","Sunlight and overcast","Swatch light and shadow colours"],["study","Window light and candlelight","Grayscale, then colour"],["study","Backlight, spotlight and a colour script","6 frames"],["study","Workflow study of one anime artist","Stage by stage"],["apply","300 hands challenge finished","Count them"],["weekend","Saturday: full workflow study","One illustrator artformity studied"],["checkpoint","Checkpoint 2: rendered half-body with dramatic light","Colour, cel shading plus soft rendering"]],
+ wd:[
+ {t:"Sunlight and overcast",d:[["thumbs","4 lights|4 thumbnails of one character: sunlight, overcast, backlight, neon.",40],["colour","Swatches|Pick the light colour and shadow colour of each setup and swatch them.",30]],
+  r:["GC","Ch.2 ‘Sources of Light’: ‘Direct Sunlight’ (p.28) and ‘Overcast Light’ (p.30)","Sunlight: warm light, blue sky-filled shadows, sharp edges. Overcast: soft, no cast shadows."],
+  v:[["cp:basic-color-schemes","Ctrl+Paint: Basic colour schemes"]],
+  f:["Your character outdoors at noon: hard sunlight, blue-tinted shadows.","ig:DfERMojNsNO","artformity: how I did it"]},
+ {t:"Window light and candlelight",d:[["values","Window still life|A grayscale still life lit by one window.",35],["colour","Candle still life|The same still life in warm candlelight.",35]],
+  r:["GC","‘Window Light’ (p.32) and ‘Candlelight and Firelight’ (p.34)","Small light sources fall off fast: bright near the flame, dark a short way off."],
+  v:[["cp:color-contrast","Ctrl+Paint: Colour contrast"]],
+  f:["Your character reading by a window at night, lit by a desk lamp.","ig:DbpWbK4tHlR","artformity: values"]},
+ {t:"Backlight, spotlight and colour scripts",d:[["celshade","Contre-jour heads|5 heads with a strong rim light and the face in shadow.",35],["thumbs","Colour script|6 frames: one scene at 6 times of day.",35]],
+  r:["GC","‘Contre Jour’ (p.62), ‘Spotlighting’ (p.68), and Ch.7 ‘Color Scripting’ (p.132)","Plan the light of a piece in small thumbnails before you commit to it."],
+  v:[["cp:vibrant-colors","Ctrl+Paint: Vibrant colours"]],
+  f:["A neon-backlit character in a city at night.","ig:DfERMojNsNO","artformity: how I did it"]},
+ {t:"Workflow study",d:[["workflow","Workflow study in stages|Pick one finished piece by an anime artist and rebuild it stage by stage, saving a snapshot into each small frame.",70]],
+  r:["GC","Ch.7 ‘Premixing’: ‘Gamut Mapping’ (p.124)","Choose a limited set of colours on purpose instead of picking from the whole wheel."],
+  v:[["yt:Ibf1_7V3WiA","kuroshiro: full sketch to render"],["yt:UNvUzb-nZXM","Marc Brunet: My full cel-shading process"]],
+  f:["Use that artist's workflow on a bust of your own character.","ig:DfERMojNsNO","artformity: how I did it"]},
+ {t:"Golden hour rendering",d:[["workflow","Finish the workflow study|Its last two stages: lighting and colour grade.",35],["colour","Golden hour|Swatches plus 3 heads in golden-hour light.",35]],
+  r:["GC","Ch.10: ‘Golden Hour Lighting’","Low warm sun, long shadows, purple-blue shade."],
+  v:[["yt:3yPtbKnqGHQ","Marc Brunet: How to render, sketch to final"]],
+  f:["A golden-hour portrait: warm light, purple-blue shadows.","ig:DfERMojNsNO","artformity: how I did it"]}],
+ sat:{k:"master",t:"Master study: a full anime-illustrator workflow",x:"Pick one finished piece by an illustrator artformity studied (dino_illus, kunomd, ASK, ericathw_, inoitoh or ramonn90). Rebuild it in stages: sketch, lines, flats, shadow, light, background, colour grade. Note one thing they do that you don't.",
+  r:["GC","Ch.3: ‘Spotlighting’ (p.68)","Light where you want the eye to go; let everything else fall into shadow."],v:[["yt:Ibf1_7V3WiA","kuroshiro: full sketch to render"]],ref:["ig:DfERMojNsNO","artformity: how I did it"]},
+ sun:{k:"check",t:"Checkpoint 2: a rendered half-body with dramatic light",x:"Your character, half body, in colour. Cel shading plus soft rendering on the face, one dramatic light (backlight, window or golden hour), rendered eyes and hair. Compare with Checkpoint 1.",ref:["ig:DfERMojNsNO","artformity: how I did it"]}},
+/* WEEK 9 */{
+ title:"Perspective and backgrounds",study:"1- and 2-point grids, rooms and streets, figures placed on one horizon, painted backgrounds, painting over your own photos.",apply:"Characters standing in a believable place.",output:"Head grid twice through, 5 backgrounds",
+ tasks:[["study","A room in 1-point with a floor grid","Ruler allowed"],["study","A 2-point street","Boxes as cars and crates"],["study","3 figures on one horizon","Heads on the horizon line"],["study","Painted backgrounds: sky, ground, one big shape","Grayscale, then colour"],["study","Character over your own photo","Match horizon and light"],["weekend","Saturday: copy an anime film background","Values, then colour"],["weekend","Sunday: your character in a room","Full colour"]],
+ wd:[
+ {t:"A room in 1-point",d:[["perspective","Boxes in perspective|The whole sheet.",30],[null,"1-point room|A room with a ruler: floor grid first, then bed, desk and window as boxes on the grid.",40]],
+  r:["RB","Ch.4 ‘Creating Grids’","A floor grid makes every later object easy to size and place."],
+  v:[["yt:_ym83Cvi3wQ","Marc Brunet: Master basic perspective in 10 min"]],
+  f:["Your bedroom in 1-point perspective, then your character sitting on the bed.","ig:Da3Xa_vB7mF","artformity: perspective"]},
+ {t:"A 2-point street",d:[["perspective","2-point grid|1 page: a street grid with two vanishing points.",40],["boxes","Street props|15 boxes placed on the street as cars, bins and crates.",30]],
+  r:["RB","Ch.7 ‘Drawing Environments’","Block the big shapes in perspective before any detail."],
+  v:[["db:lesson/1/plottedperspective","Drawabox: Plotted Perspective"]],
+  f:["A street corner at your eye level with a shop front and a vending machine.","ig:Da3Xa_vB7mF","artformity: perspective"]},
+ {t:"Figures in the scene",d:[[null,"One horizon|3 standing figures on one horizon: if they're your height, their heads sit on the horizon line wherever they stand.",40],["mannequin","Depth|Mannequins at 4 depths in a room.",30]],
+  r:["HT","Ch.8 ‘Drawing People in Backgrounds’; Loomis ‘Fun with a Pencil’: ‘A World for Your Figures to Live In’","Figures and room share one horizon, so they share one eye level."],
+  v:[["yt:FmR_Q1mtS7I","Marco Bucci: Perspective, 10 Minutes to Better Painting"]],
+  f:["Three characters at a bus stop, all on the same horizon.","ig:Da3Xa_vB7mF","artformity: perspective"]},
+ {t:"Painted backgrounds",d:[["values","Background thumbnails|3 grayscale thumbnails: sky, ground, one big shape.",35],["colour","Colour it|Paint the best one in colour.",35]],
+  r:["CI","Part Two: ‘The “Big Tone” Approach’","A background is a few big tones; detail only where the eye lands."],
+  v:[["yt:d8ajGIu4JSc","Marc Brunet: How to paint backgrounds"],["cp:grayscale-to-color-post","Ctrl+Paint: Grayscale to colour"]],
+  f:["A simple painted sky and field behind your character.","ig:DfERMojNsNO","artformity: how I did it"]},
+ {t:"Photo backgrounds",d:[[null,"Find the perspective|Take a photo of a place. Draw over it to find its horizon and vanishing points.",30],["thumbs","Place the character|4 thumbnails of your character in that photo.",40]],
+  r:["CI","Part Four ‘Telling the Story’: ‘“Thumbnail” Settings’ (p.181)","Try settings small and fast before painting one."],
+  v:[["cp:compositional-framing-elements","Ctrl+Paint: Compositional framing elements"]],
+  f:["Your character painted over your own photo, matching its horizon and light, the way artformity uses photo backgrounds.","ig:DfERMojNsNO","artformity: how I did it"]}],
+ sat:{k:"master",t:"Master study: an anime film background",x:"Copy one background still from an anime film. First in 3–5 values to see its structure, then in colour. Note where the detail is and where it's just flat shapes.",
+  r:["RB","Ch.4 ‘Creating Grids’ (re-read)","Find the horizon and vanishing points of the still before you start."],v:[["yt:d8ajGIu4JSc","Marc Brunet: How to paint backgrounds"]],ref:["ig:Da3Xa_vB7mF","artformity: perspective"]},
+ sun:{k:"mini",t:"Mini-illustration: your character in a room",x:"Your character in a room you design: 2-point perspective, the character's head on the horizon or clearly above or below it, one light source, full colour.",ref:["ig:Da3Xa_vB7mF","artformity: perspective"]}},
+/* WEEK 10 */{
+ title:"Composition, foreshortening and dynamic poses",study:"Thumbnails and value comps, focal point and eye path, big-medium-small, foreshortening, turning and twisting, the tipped line of balance.",apply:"Dynamic characters in composed frames.",output:"60+ thumbnails, 3 dynamic pieces",
+ tasks:[["study","20 thumbnails for one idea, then value comps","1–2 minutes each"],["study","Focal point and eye path","On 5 anime key visuals"],["study","Foreshortening","Cylinders and box limbs toward you"],["study","Dynamic poses: turning, twisting, tipped balance","Push the reference 20%"],["apply","Head grid: one row a day","Second time through"],["weekend","Saturday: copy a dynamic key visual","Values first"],["weekend","Sunday: a dynamic illustration","Simple background"]],
+ wd:[
+ {t:"Thumbnails",d:[["thumbs","Thumbnail frames|20 thumbnails at 1–2 minutes each for one idea.",40],["thumbs","Value comps|6 three-value block-ins of your best 3.",30]],
+  r:["CI","Part Two: ‘“Thumbnail” Planning of Tonal Pattern’","Decide the big light and dark pattern first. It is the composition."],
+  v:[["cp:thumbnail-iteration","Ctrl+Paint: Thumbnail iteration"],["yt:aovyWGBj-nc","Sinix: Design Theory, Composition"]],
+  f:["Take your best thumbnail to a clean sketch.","ig:DfERMojNsNO","artformity: how I did it"]},
+ {t:"Focal point and eye path",d:[[null,"Overlays|Draw the focal point and eye path over 5 anime key visuals.",30],["thumbs","Big, medium, small|6 thumbnails using one big, one medium and one small shape.",40]],
+  r:["CI","Part One ‘Line’: ‘Using Line to Produce a Focal Point’ and ‘Providing an “Eye Pathway” in Composition’","Every line in the picture either leads to the focal point or away from it."],
+  v:[["yt:ZluGXgpdJj4","Sinix: Big, Medium, Small"]],
+  f:["A two-character scene where one clearly leads the eye to the other.","ig:DfERMojNsNO","artformity: how I did it"]},
+ {t:"Foreshortening",d:[["limbs","Cylinders toward you|1 page: overlap, size change, rounder ellipses as they point at you.",35],["mannequin","Box-limb figures|5 foreshortened figures built from boxes.",35]],
+  r:["FD","Ch. III: ‘Foreshortening’ and ‘Some Pen Sketches for Foreshortening’ (p.75); Loomis Head and Hands, Plate 82 ‘Foreshortening in drawing hands’","Foreshortening is overlap: draw the near form whole and tuck the far one behind it."],
+  v:[["yt:Bpjv5DZLFZ0","Proko: Extreme Foreshortening Techniques"],["yt:aAmB06cjOYk","Marc Brunet: How to actually draw foreshortening"]],
+  f:["A punch or a reaching hand thrown straight at the viewer.","ig:DXNV3ZGEmQO","artformity: torso from reference to imagination"]},
+ {t:"Dynamic poses",d:[["gesture","Pushed gestures|20 poses at 30 seconds, exaggerated 20% past the reference.",35],["mannequin","Mannequins on them|5 mannequins built on those gestures.",35]],
+  r:["FD","Ch. VI ‘The Figure in Action: Turning and Twisting’; Hart, Ch.4 ‘Keys to Drawing Poses’","A twist between ribcage and pelvis makes a pose feel alive."],
+  v:[["yt:KRy6jusCe0E","Marc Brunet: Draw better dynamic poses"]],
+  f:["A jumping attack seen from a low camera angle.","ig:DXbGa7IDcjB","artformity: shape design and flow"]},
+ {t:"The tipped line of balance",d:[["gesture","Running and jumping|5 running and 5 jumping poses on a tipped line of balance.",35],["silhouettes","Silhouettes|The same 10 poses as solid silhouettes.",35]],
+  r:["FD","Ch. VII ‘Forward Movement’: ‘The Tipped Line of Balance’ (p.120); Hampton ‘The “About To...” Pose’","A moving figure is falling forward and catching itself."],
+  v:[["yt:yj8tww-mONg","Proko: How to Draw Crazy Perspective"]],
+  f:["Your character mid-sprint, about to leap.","ig:DXYaRz3DTYl","artformity: the ‘Wii Fit’ method"]}],
+ sat:{k:"master",t:"Master study: a dynamic anime key visual",x:"Copy the composition of one dynamic anime key visual: 3-value comp first, then the figures as mannequins, then lines and flat colour. Draw its eye path on top when you finish.",
+  r:["CI","Part One: ‘Overlapping Line and Areas the First Principle of Composition’ (re-read)","Overlaps plus a clear eye path are most of a composition."],v:[["yt:AyN8RawHIJQ","Marc Brunet: 20 drawing exercises"]],ref:["ig:DXbGa7IDcjB","artformity: shape design and flow"]},
+ sun:{k:"mini",t:"Mini-illustration: a dynamic piece",x:"Your character in a dynamic pose, composed from your thumbnails, with a simple painted background and one light.",ref:["ig:DfERMojNsNO","artformity: how I did it"]}},
+/* WEEK 11 */{
+ title:"Finishing: line, hands, outfits, workflow",study:"Line weight on dynamic poses, hands and feet in action, clothing design, a second workflow study, and planning the final piece.",apply:"A finished-looking character design and 20 thumbnails for the final piece.",output:"Final piece planned",
+ tasks:[["study","Ink a dynamic pose with real line weight","Week 10 piece"],["study","Hands holding things and feet from 6 angles","Plates 83–86"],["study","Outfit design for your final character","3 options"],["study","A second workflow study","A different artist"],["apply","20 thumbnails for the final piece","Then value and colour comps"],["weekend","Saturday: full-process master study","Line to light"],["weekend","Sunday: final piece comp and reference photos","Pose it yourself"]],
+ wd:[
+ {t:"Line weight on a dynamic pose",d:[["lineweight","Line weight sheet|A second pass, faster.",30],[null,"Ink it|Ink your week-10 dynamic piece with real line weight.",40]],
+  r:["HP","‘Forms and Connections’","Where two forms meet, the overlap line is where the weight goes."],
+  v:[["yt:3yPtbKnqGHQ","Marc Brunet: How to render, sketch to final"]],
+  f:["A new action pose of your character, inked clean in one pass on top of a rough.","ig:DfERMojNsNO","artformity: how I did it"]},
+ {t:"Hands and feet in action",d:[["grip","Hands holding shapes|The whole sheet, slower and cleaner than in the challenge.",35],["hands","Feet|Wedge feet from 6 angles: arch on the inside, inner ankle bone higher than the outer.",35]],
+  r:["LH","Plates 83–86: ‘The hand in action’, ‘Knuckles’, ‘Drawing your own hand’, ‘The female hand’; Bridgman ‘The Foot’ (p.202)","The knuckles sit on an arc, not a straight line, and the arc changes as the hand closes."],
+  v:[["yt:kV2e_v5Pqho","Proko: How to Draw Hands from Imagination"],["yt:Ezfxh0lO-Pc","Proko: How to Draw Feet"],[LOAH,"Line of Action: hands and feet"]],
+  f:["Your character tying a shoe: both hands and a foot in one drawing.","ig:DXAPDFwktlm","artformity: hands resources"]},
+ {t:"Outfits",d:[["folds","Folds on outfits|Folds on 3 outfits over mannequins.",35],[null,"Outfit design|3 outfit options for your final character, front view.",35]],
+  r:["FD","Ch. XII: ‘Draw Figure, Then Costume’","Always draw the body under the clothes, even when it won't show."],
+  v:[["yt:vIO4ODhm0tc","Sinix: Clothing Folds and You"]],
+  f:["Your final character in the chosen outfit, front and back.","ig:DfERMojNsNO","artformity: how I did it"]},
+ {t:"Second workflow study",d:[["workflow","Workflow study in stages|A different anime artist from week 8.",70]],
+  r:["CI","Part Five ‘Creating Ideas’","Ideas come from combining things you know, so feed yourself references on purpose."],
+  v:[["yt:Ibf1_7V3WiA","kuroshiro: full sketch to render"]],
+  f:["Apply the new workflow to a bust of your final character.","ig:DfERMojNsNO","artformity: how I did it"]},
+ {t:"Plan the final piece",d:[["thumbs","20 thumbnails|For your final piece: character, pose, setting, light.",40],["thumbs","Comps|3 value comps and 3 colour comps of the best idea.",30]],
+  r:["CI","Part Four ‘Telling the Story’: ‘The Essentials of Telling the Story’ (p.179)","A good illustration tells one clear moment."],
+  v:[["cp:thumbnail-iteration","Ctrl+Paint: Thumbnail iteration"]],
+  f:["Pick the comp you'll paint and write one sentence about the moment it shows.","ig:DfERMojNsNO","artformity: how I did it"]}],
+ sat:{k:"master",t:"Master study: full process, line to light",x:"Copy one finished anime illustration in its full process: sketch, line, flats, shadow, light, background, colour grade. Time each stage; you'll use the timings to plan next week.",
+  r:["GC","Ch.7: ‘Color Scripting’ (p.132) (re-read)","Plan the colour of the final piece before you paint it."],v:[["yt:UNvUzb-nZXM","Marc Brunet: My full cel-shading process"]],ref:["ig:DfERMojNsNO","artformity: how I did it"]},
+ sun:{k:"mini",t:"Final piece, step 1: comp and reference photos",x:"Lock the composition: final value comp and colour comp. Photograph yourself (or use Magic Poser) in the pose for reference. Rough sketch at full size.",ref:["ig:DfERMojNsNO","artformity: how I did it"]}},
+/* WEEK 12 */{
+ title:"Final piece",study:"Short daily drills that support the final piece, then the piece itself in stages: construction, line, flats, shadow, light, background.",apply:"One finished original anime illustration.",output:"Final piece, Checkpoint 3",
+ tasks:[["final","Construction: mannequin and forms under everything","Check proportions, flip the canvas"],["final","Clean lineart with line weight","StreamLine on"],["final","Flats on separate layers","Clipping masks"],["final","Shadow layer, hue-shifted","One light"],["final","Light, rendering and background","Saturday"],["checkpoint","Checkpoint 3: the final piece, finished","Plus a quick baseline redraw"]],
+ wd:[
+ {t:"Final piece: construction",d:[["mannequin","Pose drill|3 mannequins in your final pose from different angles.",35],["hands","Hands drill|The hands from your final piece, 10 times.",35]],
+  r:["FD","Ch. I: ‘Sketching the Figure in Action from Imagination’ (p.52)","Build the pose from the mannequin, not from the outline."],v:[[LOA,"Line of Action: figure drawing"]],
+  f:["Final piece: construct the whole figure and setting on a blue layer. 45 minutes, then flip and fix.","ig:DfERMojNsNO","artformity: how I did it"]},
+ {t:"Final piece: clean line",d:[["lineweight","Line weight drill|Half the sheet as a warm-up for inking.",30],["heads","Face drill|Your character's face at the final angle, 5 times.",40]],
+  r:["CI","Part One ‘Line’ (re-read the focal point pages)","Make the lines strongest where you want the eye."],v:[["yt:93lmcrNqhXc","Marc Brunet: How to color your drawings"]],
+  f:["Final piece: clean lineart over the construction.","ig:DfERMojNsNO","artformity: how I did it"]},
+ {t:"Final piece: flats",d:[["colour","Palette|Swatch the final palette and check every colour in grayscale.",35],["values","Value check|A 3-value version of the final piece.",35]],
+  r:["GC","‘Local Color’ (p.78)","Flats are the local colour: the colour of things before light hits them."],v:[["cp:basic-color-schemes","Ctrl+Paint: Basic colour schemes"]],
+  f:["Final piece: flats on separate layers with clipping masks.","ig:DfERMojNsNO","artformity: how I did it"]},
+ {t:"Final piece: shadow",d:[["celshade","Shadow drill|5 heads at the final light angle.",35],["folds","Fold drill|The clothes of your final piece, shaded.",35]],
+  r:["GC","‘Separation of Light and Shadow’ (p.48) (re-read)","Keep the shadow shape simple and decided."],v:[["yt:gwLQ0cDb4cE","Marco Bucci: Understanding Shadow Colors"]],
+  f:["Final piece: one hue-shifted Multiply shadow layer.","ig:DfERMojNsNO","artformity: how I did it"]},
+ {t:"Final piece: light and rendering",d:[["eyes","Eyes and hair drill|Render the final piece's eyes and hair on a test canvas first.",35],["lightsphere","Light drill|Spheres in the final piece's lighting.",35]],
+  r:["GC","‘Highlights’ (p.164) and ‘Edge Lighting’ (p.60)","Save the brightest highlights for the focal point."],v:[["yt:3yPtbKnqGHQ","Marc Brunet: How to render, sketch to final"]],
+  f:["Final piece: light layer, rim light, rendering on the face, eyes and hair.","ig:DfERMojNsNO","artformity: how I did it"]}],
+ sat:{k:"master",t:"Final piece: background and atmosphere",x:"Paint the background from your comp, then the atmosphere: depth haze, a colour grade (Gradient Map or Color Balance), and a final pass on edges. Flip the canvas and fix what jumps out.",
+  r:["CI","Part Two: ‘The “Big Tone” Approach’ (re-read)","Keep the background simple enough that the character stays the focal point."],v:[["yt:d8ajGIu4JSc","Marc Brunet: How to paint backgrounds"]],ref:["ig:DfERMojNsNO","artformity: how I did it"]},
+ sun:{k:"check",t:"Checkpoint 3: finish the final piece, then redraw day 1",x:"About 100 minutes of polish on the final piece, then a 70-minute redraw of your day-1 character. Put day 1, the week-6 redraw, today's redraw and the final piece side by side. Log the final piece with the Final tag.",ref:["ig:DfERMojNsNO","artformity: how I did it"]}},
+/* WEEK 13 */{
+ title:"Buffer and what's next",study:"Catch up on anything you missed, then repeat your weakest sheet and start a second illustration.",apply:"A second illustration, faster than the first.",output:"Your next 3 months planned",
+ tasks:[["study","Repeat your weakest sheet","Pick it from your logs"],["study","Full head grid in one sitting","21 heads"],["study","30 hands in one sitting","Compare with day 29"],["apply","A second illustration","Faster than the first"],["weekend","Sunday: review the 13 weeks","Plan the next 3 months"]],
+ wd:[
+ {t:"Catch up",d:[[null,"Catch-up|Finish anything you skipped: look through the Roadmap for unticked tasks.",70]],r:["DB","Lesson 0 ‘Changing your Mindset’ (re-read)","Look at how far the 50% rule got you."],v:[],f:["Free choice: draw what you'd draw if nobody would see it.","ig:DfERMojNsNO","artformity: how I did it"]},
+ {t:"Your weakest sheet",d:[[null,"Weakest sheet|Find the sheet your logs say felt roughest and do it again, slowly.",70]],r:["FD","Ch. I (skim the whole chapter again)","You'll read it differently now."],v:[],f:["Draw your character in a pose you avoided all 3 months.","ig:DXbGa7IDcjB","artformity: shape design and flow"]},
+ {t:"Head grid in one sitting",d:[["headgrid","All 21 heads|The whole head rotation grid, timed.",70]],r:["LH","Plates 9–11 (re-read)","Compare today's grid with your week-2 grid."],v:[],f:["Second illustration: 20 thumbnails.","ig:DfERMojNsNO","artformity: how I did it"]},
+ {t:"30 hands",d:[["grip","30 hands|In one sitting, timed. Compare with the hands from day 29.",70]],r:["LH","Part Five ‘Hands’ (skim)","Notice what you no longer need to look up."],v:[],f:["Second illustration: sketch and line.","ig:DXAPDFwktlm","artformity: hands resources"]},
+ {t:"Second illustration",d:[["workflow","Workflow|Use the stage frames to keep the second illustration on track.",70]],r:["CI","Part Five ‘Creating Ideas’ (re-read)","Pick the next thing you want to get good at."],v:[],f:["Second illustration: colour and light.","ig:DfERMojNsNO","artformity: how I did it"]}],
+ sat:{k:"master",t:"Second illustration: finish",x:"Finish the second illustration: background, light, colour grade. Aim to spend half the time the first one took.",r:["GC","Ch.10 (skim)","Choose a lighting you haven't tried yet."],v:[],ref:["ig:DfERMojNsNO","artformity: how I did it"]},
+ sun:{k:"mini",t:"Review the 13 weeks",x:"Put every checkpoint side by side with day 1. Write down your three biggest improvements and three biggest gaps, then plan the next 3 months around the gaps.",ref:["ig:DfERMojNsNO","artformity: how I did it"]}}
+];
+/* which plan entry a date falls on: weekdays in order, then Saturday and Sunday by the calendar */
+function planSlot(date){
+  if(!S.start)return null;const pd=planDay(date);if(pd<0)return null;
+  const n=Math.min(13,Math.floor(pd/7)+1),W=PLAN[n-1],ws=(n-1)*7,d0=parse(S.start).getDay(),wd=parse(date).getDay();
+  if(wd===6)return{n,pd,W,e:W.sat,kind:"sat",i:0};if(wd===0)return{n,pd,W,e:W.sun,kind:"sun",i:0};
+  let i=0;for(let j=ws;j<pd;j++){const x=(d0+j)%7;if(x!==0&&x!==6)i++}
+  return{n,pd,W,e:W.wd[i%5],kind:"wd",i};
+}
+const plSheet=id=>SHEETS.find(x=>x.id===id);
+function plLinks(e){const out=[];
+  if(e.r)out.push({href:PL_BOOKURL(e.r[0]),label:PL_BOOK[e.r[0]][0],ic:"i-lib",ext:true});
+  (e.v||[]).forEach(v=>out.push({href:PL_URL(v[0]),label:v[1],ic:"i-ext",ext:true}));return out}
+const plRead=e=>e.r?`${PL_BOOK[e.r[0]][0]}${e.r[0]==="DB"?"":" ("+PL_BOOK[e.r[0]][1]+")"}: ${e.r[1]}. Take away: ${e.r[2]}`:"";
+function planGoals(date){
+  const sl=planSlot(date);if(!sl)return null;const{n,pd,e,kind,i}=sl;
+  const wl=PL_WARMS[n],wid=wl[(pd)%wl.length],ws=plSheet(wid),ch=PL_CH(n),chs=plSheet(ch.s);
+  const chip=s=>s?[{href:"#sheets/"+s.id,label:s.t+" sheet"}]:[];
+  const warm={k:"warm",part:"Warm-up",m:15,t:"Warm-up: "+ws.t,d:PL_WARM[wid]||"One page of this sheet.",go:chip(ws)};
+  const chal={k:"chal",part:"Study",m:20,t:ch.t,d:ch.d,go:chip(chs)};
+  const review={k:"review",m:10,t:"Log it",d:"Log what you drew with photos, tick the parts you did, and write the biggest gap you noticed.",jump:true};
+  const drill=(x,j,m)=>{const[a,b]=x[1].split("|"),s=x[0]&&!/:/.test(x[0])?plSheet(x[0]):null,go=s?chip(s):x[0]?[{href:PL_URL(x[0]),label:"Open the exercise",ic:"i-ext",ext:true}]:[];return{k:"d"+j,part:"Study",m:m||x[2],t:a,d:b,go}};
+  const read=(m,extra)=>({k:"read",m,t:e.r?"Read and watch":"Watch",d:(plRead(e)+(extra||"")).trim()||"Watch the videos below.",go:plLinks(e)});
+  const free={k:"free",part:["Apply","Free drawing"],m:45,t:"Free draw",d:e.f?e.f[0]:"",go:e.f?[{href:PL_URL(e.f[1]),label:"Like this: "+e.f[2],ic:"i-ext",ext:true}]:[]};
+  if(pd===0)return[warm,
+    {k:"baseline",m:120,t:"Your baseline drawing",d:"An original half-body character from your head, no reference, about 2 hours. Don't polish it: it's what you'll compare against in weeks 6 and 12."},
+    drill(e.d[0],0,30),
+    {k:"read",m:15,t:"Read",d:"Drawabox, Lesson 0 ‘Changing your Mindset’. Take away: the 50% rule. Half your drawing time is for playing, not drilling.",go:[{href:PL_URL("db:lesson/0/2"),label:"Changing your Mindset",ic:"i-lib",ext:true},{href:PL_URL("yt:o1HAVipdsZM"),label:"Drawabox: The Levels of the Ghosting Method",ic:"i-ext",ext:true}]},
+    {...review,d:"Log the session with the baseline drawing attached and tag it Baseline."}];
+  if(kind==="wd")return[warm,chal,...e.d.map((x,j)=>drill(x,j)),read(20),free,review];
+  const big={k:"big",part:["Master study","Mini-illustration","Checkpoint piece","Free drawing"],m:kind==="sat"?180:170,t:e.t,d:e.x,go:e.ref?[{href:PL_URL(e.ref[0]),label:"Like this: "+e.ref[1],ic:"i-ext",ext:true}]:[]};
+  if(kind==="sat")return[warm,chal,big,read(15),review];
+  return[warm,chal,big,{k:"weekly",m:25,t:"Weekly review",d:"Put today's piece next to your day-1 drawing. Tick off this week's tasks below, and export a backup from the Log.",go:[]},review];
+}
+
+/* plan drives the week texts and which weeks each sheet belongs to */
+PLAN.forEach((p,i)=>Object.assign(WEEKS[i],{title:p.title,study:p.study,apply:p.apply,output:p.output,tasks:p.tasks}));
+const PL_USE={};PLAN.forEach((W,i)=>{const n=i+1,add=id=>{if(!id||/:/.test(id))return;(PL_USE[id]=PL_USE[id]||new Set).add(n)};PL_WARMS[n].forEach(add);add(PL_CH(n).s);W.wd.forEach(e=>e.d.forEach(x=>add(x[0])))});
+function wkTxt(a){const r=[];a.forEach(n=>{const l=r[r.length-1];if(l&&l[1]===n-1)l[1]=n;else r.push([n,n])});return(a.length>1?"Weeks ":"Week ")+r.map(([x,y])=>x===y?x:x+"–"+y).join(", ")}
+SHEETS.forEach(s=>{const u=PL_USE[s.id];if(!u)return;s.wk=[...u].sort((a,b)=>a-b);const i=s.tag.indexOf(" · ");s.tag=wkTxt(s.wk)+(i>0?s.tag.slice(i):"")});
+
 let fontsP=null;
 function fontsReady(){return fontsP||(fontsP=(document.fonts?Promise.all(['750 64px "Bricolage Grotesque"','500 30px "Bricolage Grotesque"','400 40px Kalam'].map(f=>document.fonts.load(f))):Promise.resolve()).catch(()=>{}))}
 async function paintSheet(s,ctx,scale){
@@ -1038,7 +1660,7 @@ function guideList(ids){return `<ul class="links">${ids.map(id=>RES[id]).filter(
 function goalsHTML(date){
   const gs=goalsFor(date);
   return `<ol class="goals tasks">${gs.map(g=>{const on=goalDone(date,g);return `<li><label class="task goal"><input class="sr" type="checkbox" data-goal="${g.k}"${on?" checked":""}><svg class="box" viewBox="0 0 26 26" aria-hidden="true"><rect x="1.5" y="1.5" width="23" height="23" rx="4"/><path d="M7 13.5l4 4 8-9"/></svg><span class="txt"><span class="gt"><b>${esc(g.t)}</b><span class="gm num">${dur(g.m)}</span></span><span class="gd">${esc(g.d)}</span><span class="line"></span><svg class="ink" viewBox="0 0 100 7" preserveAspectRatio="none" aria-hidden="true"><path d="M0 3.9C14 3.1 32 2.2 52 2.3S86 2.9 100 3.4L100 3.9C86 4.6 70 5.3 50 5.2S14 4.6 0 4.1Z"/></svg></span></label>
-    ${(g.go||[]).length||g.jump?`<div class="goal-go">${(g.go||[]).map(l=>`<a class="chip sheet-chip" href="${l.href}">${icon("i-sheet")}${esc(l.label)}</a>`).join("")}${g.jump?`<button class="chip" type="button" data-jump="log-h">${icon("i-chev")}Log it below</button>`:""}</div>`:""}</li>`}).join("")}</ol>`;
+    ${(g.go||[]).length||g.jump?`<div class="goal-go">${(g.go||[]).map(l=>l.ext?`<a class="chip" href="${esc(l.href)}" target="_blank" rel="noopener noreferrer">${icon(l.ic||"i-ext")}${esc(l.label)}</a>`:`<a class="chip sheet-chip" href="${l.href}">${icon("i-sheet")}${esc(l.label)}</a>`).join("")}${g.jump?`<button class="chip" type="button" data-jump="log-h">${icon("i-chev")}Log it below</button>`:""}</div>`:""}</li>`}).join("")}</ol>`;
 }
 function dayCount(date){const gs=goalsFor(date);return[gs.filter(g=>goalDone(date,g)).length,gs.length,gs.reduce((a,g)=>a+g.m,0)]}
 function renderToday(){
@@ -1051,8 +1673,10 @@ function renderToday(){
   main.innerHTML=`<div class="head">${construct}<h1>${title}</h1>
      <p class="meta"><span><span class="dot" aria-hidden="true"></span><b>Week ${n} of 13</b></span><a href="#roadmap/w${n}">${esc(w.title)}</a><span>${PHASES[w.p].name}</span>${pd>=0&&pd<91?`<span class="num">${90-pd} days to go</span>`:""}</p></div>
    <h2>Today's goals</h2>
+   ${(()=>{const sl=planSlot(t);return sl?`<p class="plan-t">${esc(plTitle(sl))}</p>`:""})()}
    <p class="dayline num"><span><b id="goal-count">${gd} of ${gt}</b> done</span><span><b>${hours(th)}</b> of ${hours(gm/60)} h logged today</span></p>
    ${goalsHTML(t)}
+   ${(()=>{if(pd<0||pd>=90)return"";const tm=planDate(pd+1),sl=planSlot(tm);return sl?`<p class="tomorrow">Tomorrow, day ${pd+2}: <b>${esc(plTitle(sl))}</b> <a href="#roadmap/w${sl.n}">See the week</a></p>`:""})()}
    ${todayS.length?`<p class="today-log">Logged today: ${todayS.map(x=>`<b>${esc(x.title||partsOf(x).join(", "))}</b> (${hours(x.hours)} h)`).join(", ")}. <a href="#log">See or edit in the Log</a></p>`:""}
    <h2 id="log-h">Log today's work</h2>
    ${logForm()}
@@ -1095,14 +1719,16 @@ async function fillMargin(){
 function renderRoadmap(sub){
   const cw=curWeek();
   let html=`<div class="head">${construct}<h1>The 13 weeks</h1><p class="lede">About 23 hours a week, roughly 300 in total. The realistic goal for week 12 is one finished, original anime illustration: a real pose, cel shading plus soft rendering, one dramatic light and a simple painted background.</p></div>
-   <h2>Daily structure</h2>
+   <h2>Daily structure</h2><p class="lede" style="margin:-6px 0 14px">Every day of the 91 has its own plan: open a week below and choose “Day by day”.</p>
    <table class="day"><thead><tr><th scope="col">When</th><th scope="col">Time</th><th scope="col">What</th></tr></thead><tbody>
-    <tr><td>Weekdays</td><td class="num">20 min</td><td>Warm-up: gestures on Line of Action, or a page of ellipses and straight lines</td></tr>
-    <tr><td></td><td class="num">70 min</td><td>Study: learn the week's topic and drill it</td></tr>
-    <tr><td></td><td class="num">80 min</td><td>Apply: one drawing that uses it, from imagination or a reference you don't trace</td></tr>
-    <tr><td></td><td class="num">10 min</td><td>Review: put it next to an artformity piece and write down the biggest difference</td></tr>
+    <tr><td>Weekdays</td><td class="num">15 min</td><td>Warm-up: one of the warm-up sheets, or gestures on Line of Action</td></tr>
+    <tr><td></td><td class="num">20 min</td><td>The running challenge: 250 boxes (weeks 1–4), 300 hands (5–8), the head grid (9–10), silhouettes (11–12)</td></tr>
+    <tr><td></td><td class="num">70 min</td><td>Two drills on that day's practice sheets, with exact reps</td></tr>
+    <tr><td></td><td class="num">20 min</td><td>Read and watch: one book chapter and one or two free videos</td></tr>
+    <tr><td></td><td class="num">45 min</td><td>Free draw: one prompt that uses the day's lesson, with a “like this” reference</td></tr>
+    <tr><td></td><td class="num">10 min</td><td>Log it, with photos and the biggest gap you noticed</td></tr>
     <tr><td>Saturday</td><td class="num">4 h</td><td>Master study. Copy the process in layers (lines, flats, shadow, light), not just the outline</td></tr>
-    <tr><td>Sunday</td><td class="num">4 h</td><td>Mini-illustration using the week's topic, then 30 minutes comparing with your day-1 drawing</td></tr>
+    <tr><td>Sunday</td><td class="num">4 h</td><td>Mini-illustration or checkpoint (weeks 4, 8, 12), then a weekly review against your day-1 drawing</td></tr>
    </tbody></table>
    <h2>Rules for the whole 3 months</h2>
    <ul class="rules">
@@ -1122,7 +1748,8 @@ function renderRoadmap(sub){
       html+=`<article class="wkcard${now?" now":""}" id="w${w.n}"><div class="n">Week<b class="num">${w.n}</b>${now?'<span class="hand">you are here</span>':`<span class="num">${d}/${t} inked</span>`}</div>
        <div><h3>${esc(w.title)}</h3><dl><dt>Study</dt><dd>${esc(w.study)}</dd><dt>Apply</dt><dd>${esc(w.apply)}</dd><dt>Output</dt><dd>${esc(w.output)}</dd></dl>
        ${w.check?`<div class="check" style="margin-top:14px"><h3>${icon("i-flag")}Checkpoint</h3><ul>${w.check.map(c=>`<li>${esc(c)}</li>`).join("")}</ul></div>`:""}
-       <details${now?" open":""}><summary>${icon("i-chev")}Tasks (${d} of ${t} inked)</summary>${taskList(w.n,{missed:w.n<cw})}</details>
+       ${S.start?`<details class="dbd"${now?" open":""}><summary>${icon("i-chev")}Day by day</summary>${planDaysHTML(w.n)}</details>`:""}
+       <details><summary>${icon("i-chev")}Tasks (${d} of ${t} inked)</summary>${taskList(w.n,{missed:w.n<cw})}</details>
        <div class="chips">${weekSheets(w.n).map(s=>`<a class="chip sheet-chip" href="#sheets/${s.id}">${icon("i-sheet")}${esc(s.t)} sheet</a>`).join("")}${w.guides.map(id=>RES[id]).filter(Boolean).map(r=>`<a class="chip" href="${r.url}" target="_blank" rel="noopener noreferrer">${esc(r.t)}</a>`).join("")}</div></div></article>`;
     });
     html+=`</section>`;
