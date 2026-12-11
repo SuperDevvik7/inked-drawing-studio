@@ -336,13 +336,20 @@ dialog .btn{background:#fff}
 /* practice sheets */
 .sheets{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px;margin-top:4px}
 .sheet{border:1.5px solid var(--ink);border-radius:10px;background:var(--paper-raise);overflow:hidden;display:flex;flex-direction:column;scroll-margin-top:24px}
-.sheet-prev{all:unset;display:block;cursor:zoom-in;background:#fff;border-bottom:1.5px dashed var(--blue);aspect-ratio:2732/2048}
+.sheet-prev{all:unset;display:block;cursor:zoom-in;background:#fff;border-bottom:1.5px dashed var(--blue);aspect-ratio:2732/1932}
 .sheet-prev canvas{display:block;width:100%;height:100%}
 .sheet-prev:focus-visible{outline:2px dashed var(--blue-ink);outline-offset:-4px}
 .sheet-body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:5px;flex:1}
 .sheet-wk{font-size:13.5px;color:var(--ink-3);font-weight:600}
 .sheet-why{font-size:15px;color:var(--ink-2);line-height:1.45;flex:1}
-.sheet-body .btn{margin-top:10px;align-self:flex-start}
+.sheet-pages{font-size:14px;color:var(--ink-3);margin:2px 0 0}
+.sheet-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.sheet-act .btn{margin-top:0}
+#viewer-img.pages{max-height:84vh;overflow-y:auto;display:grid;gap:18px;width:min(92vw,1100px)}
+#viewer-img.pages figure{margin:0}
+#viewer-img.pages figcaption{color:#fff;font-size:15px;font-weight:600;margin:0 0 8px}
+#viewer-img.pages img{max-height:none;width:100%}
+.pg-wait{color:#fff;font-size:15px;margin:0;padding:40px 0}
 .howto{margin-top:28px;max-width:760px;border:1.5px dashed var(--blue-line);border-radius:10px;padding:18px 22px;background:var(--paper-raise)}
 .howto ol{margin:10px 0 0;padding-left:22px;color:var(--ink-2);font-size:15.5px}
 .howto li{margin:6px 0;padding-left:4px}
@@ -652,7 +659,7 @@ function sessionFor(date){const wd=parse(date).getDay();
 const construct=`<svg class="construct" viewBox="0 0 560 170" aria-hidden="true"><ellipse cx="74" cy="78" rx="52" ry="58" transform="rotate(-12 74 78)"/><path d="M24 70c30 12 70 16 104 4"/><path d="M78 20c-10 40-10 84 6 118"/><path d="M8 132h548"/><path d="M8 40h300" stroke-dasharray="4 5"/><path d="M196 8v150" stroke-dasharray="4 5"/><path d="M470 22l-8 120"/></svg>`;
 
 /* ---------- practice sheets ---------- */
-const SW=2732,SHH=2048,MX=110,TOP=280,BOT=SHH-90,D2R=Math.PI/180;
+const SW=2732,SHH=1932,MX=110,TOP=280,BOT=SHH-90,D2R=Math.PI/180;
 const BL="#6EC1E4",BLF="rgba(110,193,228,.55)",BLH="rgba(110,193,228,.4)",INKC="#16181C",T2="#5E6873";
 function rng(seed){let a=2166136261;for(const ch of seed)a=Math.imul(a^ch.charCodeAt(0),16777619)>>>0;return()=>{a=a+0x6D2B79F5>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
 const sym=r=>r()*2-1;
@@ -845,9 +852,8 @@ const SHEETS2=[
  {id:"boxes",t:"Box challenge page",wk:[1,2,3,4],warm:false,daily:true,tag:"Weeks 1–4 · 250 boxes",
   why:"Fifteen numbered frames a page, the way artformity ran the 250 box challenge: one box per frame, every edge extended to check it.",
   how:"One box per frame in 2-point perspective. Ghost each line first, then extend every edge thinly to check it converges.",
-  draw(P,rnd){grid(5,3,{gx:26,gy:22}).forEach((c,i)=>{if(i===0){refCell(P,c,"How: extend every edge");const ang=[38*D2R,22*D2R,0],u=Math.min(c.w,c.h)*.34;box3(P,c.cx,c.cy-10,[u,u,u],ang,{c:INKC,lw:4});
-     const V=BV.map(([x,y,z])=>rot3([x*u/2,y*u/2,z*u/2],ang));[[0,4],[2,6],[1,5],[3,7],[0,1],[2,3],[4,5],[6,7]].forEach(([a,b])=>{const p=V[a],q=V[b],dx=q[0]-p[0],dy=q[1]-p[1];P.line(c.cx+q[0],c.cy-10-q[1],c.cx+q[0]+dx*1.4,c.cy-10-q[1]-dy*1.4,BL,2.4,[10,8])})}
-    else{turnCell(P,c,"");numCell(P,c,i);const t=rnd();P.text(t<.33?"Low, from above":t<.66?"At eye level":"High, from below",c.x+c.w-14,c.y+c.h-14,{size:20,align:"right"})}});
+  draw(P,rnd){grid(5,3,{gx:26,gy:22}).forEach((c,i)=>{if(i===0){refCell(P,c,"Example: every edge extended");P.clip(c.x,c.y,c.w,c.h,()=>{const H=c.y+c.h*.3,L=c.x+12,R=c.x+c.w-12;horizon(P,c.x+6,c.x+c.w-6,H,L,R,false);box2(P,{x0:c.cx-c.w*.03,yt:c.y+c.h*.5,yb:c.y+c.h*.74,H,L,R,wl:c.w*.12,wr:c.w*.14},{ext:2,weight:true,lw:3.4})})}
+    else{turnCell(P,c,"");numCell(P,c,i);const t=rnd();P.text(t<.33?"Below your eye: see the top":t<.66?"At eye level":"Above your eye: see the bottom",c.x+c.w-14,c.y+c.h-14,{size:20,align:"right"})}});
    P.text("Boxes so far:  ______ / 250",SW-MX,BOT+60,{size:26,align:"right",c:INKC,weight:600})}},
  {id:"rotbox",t:"Box rotation grid",wk:[2,9],tag:"Weeks 2, 9",
   why:"One box turned step by step around each axis, the rotation chart artformity drew for boxes and heads.",
@@ -904,7 +910,7 @@ const SHEETS2=[
  {id:"stilllife",t:"Value still life: 3 and 5 values",wk:[5,6],tag:"Weeks 5–6",
   why:"Simple still lifes in grayscale, like artformity's day-76 study: first only three values, then five.",
   how:"Shaded frames show the answer. Fill each empty frame with flat grays only, no blending: three values on top, five below.",
-  draw(P){const cols=[MX,MX+880,MX+1760],fw=760,fh=780,rows=[TOP+40,TOP+900];
+  draw(P){const cols=[MX,MX+880,MX+1760],fw=760,fh=720,rows=[TOP+40,TOP+840];
    const scene=(x,y,L,levels,outline)=>{const ctx=P.ctx,gy=y+fh*.74;P.clip(x,y,fw,fh,()=>{if(!outline){P.fill(x,y,fw,fh,GRAY(post(.78,levels)));P.fill(x,gy,fw,fh,GRAY(post(.62,levels)))}else P.line(x,gy,x+fw,gy,BL,3);
      const bx=x+fw*.22,by=gy-105,sx=x+fw*.8,sr=95,cxl=x+fw*.52,cyy=gy-85;
      if(!outline){castShadow(P,sx,gy,sr,L,{levels});castShadow(P,cxl,gy,60,L,{levels});boxFaces(P,bx,by,[190,190,190],[30*D2R,14*D2R,0],L,levels);box3(P,bx,by,[190,190,190],[30*D2R,14*D2R,0],{c:INKC,lw:1.6});cylShade(P,cxl,cyy,60,80,L,levels);shadeSphere(P,sx,gy-sr,sr,L,{levels,spec:false})}
@@ -1492,34 +1498,155 @@ const PL_USE={};PLAN.forEach((W,i)=>{const n=i+1,add=id=>{if(!id||/:/.test(id))r
 function wkTxt(a){const r=[];a.forEach(n=>{const l=r[r.length-1];if(l&&l[1]===n-1)l[1]=n;else r.push([n,n])});return(a.length>1?"Weeks ":"Week ")+r.map(([x,y])=>x===y?x:x+"–"+y).join(", ")}
 SHEETS.forEach(s=>{const u=PL_USE[s.id];if(!u)return;s.wk=[...u].sort((a,b)=>a-b);const i=s.tag.indexOf(" · ");s.tag=wkTxt(s.wk)+(i>0?s.tag.slice(i):"")});
 
+/* ---------- A4 page sets: how to, references, practice ---------- */
+const OUTW=3508,OUTH=2480,OUTS=OUTW/SW;
+/* true 2-point perspective box: x0 near vertical edge, yt..yb its ends, H horizon, L/R vanishing points, wl/wr how far each side goes */
+function xsect(a,b,c,d){const d1=[b[0]-a[0],b[1]-a[1]],d2=[d[0]-c[0],d[1]-c[1]],den=d1[0]*d2[1]-d1[1]*d2[0];if(Math.abs(den)<1e-9)return b;const t=((c[0]-a[0])*d2[1]-(c[1]-a[1])*d2[0])/den;return[a[0]+d1[0]*t,a[1]+d1[1]*t]}
+function box2pts({x0,yt,yb,H,L,R,wl,wr,lean=0}){
+  const NT=[x0,yt],NB=[x0,yb];
+  const LT=[x0-wl,yt+(H-yt)*wl/(x0-L)],LB=[x0-wl-lean,yb+(H-yb)*wl/(x0-L)],RT=[x0+wr,yt+(H-yt)*wr/(R-x0)],RB=[x0+wr+lean,yb+(H-yb)*wr/(R-x0)];
+  const VL=[L,H],VR=[R,H],FT=xsect(LT,VR,RT,VL),FB=xsect(LB,[VR[0]+lean*0,VR[1]],RB,VL);return{NT,NB,LT,LB,RT,RB,FT,FB,VL,VR}}
+function box2(P,o,{c=INKC,lw=4,ext=0,extC=BL,hidden=true,weight=false}={}){
+  const p=box2pts(o),L=(a,b,w=lw,col=c,d)=>P.line(a[0],a[1],b[0],b[1],col,w,d),hid=(a,b)=>{if(hidden)L(a,b,2.2,BLH,[5,10])};
+  if(ext){[[p.LT,p.VL],[p.LB,p.VL],[p.FT,p.VL],[p.FB,p.VL],[p.RT,p.VR],[p.RB,p.VR],[p.FT,p.VR],[p.FB,p.VR]].forEach(([a,v])=>L(a,v,ext,extC,[10,9]))}
+  const topVis=o.yt>o.H,botVis=o.yb<o.H;
+  [[p.NT,p.NB],[p.LT,p.LB],[p.RT,p.RB],[p.NT,p.LT],[p.NT,p.RT],[p.NB,p.LB],[p.NB,p.RB]].forEach(([a,b])=>L(a,b));
+  if(topVis){L(p.LT,p.FT);L(p.RT,p.FT)}else{hid(p.LT,p.FT);hid(p.RT,p.FT)}
+  if(botVis){L(p.LB,p.FB);L(p.RB,p.FB)}else{hid(p.LB,p.FB);hid(p.RB,p.FB)}
+  hid(p.FT,p.FB);
+  if(weight){const W=lw*2.2;[[p.LT,p.LB],[p.RT,p.RB],[p.NB,p.LB],[p.NB,p.RB]].forEach(([a,b])=>L(a,b,W));if(topVis){L(p.LT,p.FT,W);L(p.RT,p.FT,W)}else{L(p.NT,p.LT,W);L(p.NT,p.RT,W)}}
+  return p}
+function horizon(P,x0,x1,H,L,R,label=true){P.line(x0,H,x1,H,BL,2.4);[L,R].forEach(v=>{if(v>=x0-2&&v<=x1+2){P.dot(v,H,9,BL)}});if(label)P.text("horizon (your eye level)",x0+12,H-14,{size:20,c:"#2F8AB4"})}
+/* how-to text for every sheet */
+const GUIDE={
+ boxes:{steps:["Read the frame's label: it says whether the box sits below your eye (you see its top), level with your eye, or above it (you see its bottom).","Imagine a horizon line across the frame and two vanishing points far outside it, one on each side. Page 2 shows where they are.","Draw the box's nearest vertical edge first. Ghost every line 3 times in the air, then commit in one stroke from the shoulder.","From the top and bottom of that edge, draw edges toward each vanishing point, then the two side verticals. The back edges cross each other to find the far corner.","Extend every edge with a thin line (another colour) until it runs off the frame. Lines heading to the same side should meet far away. If they spread apart, that's what to fix on the next box.","Go over the outside edges again to make them thicker, then write your new total at the bottom."],
+  miss:["Back edges that spread apart, so the far side looks bigger than the near side.","Vertical edges that lean. In 2-point perspective they stay straight up and down.","Fixing a line by drawing over it. Leave the mistake; the next box is the fix."],
+  done:"All 14 frames have a box with its edges extended, and the tally at the bottom is updated. Don't erase anything.",time:"About 20 minutes for 10 boxes."},
+ rotbox:{steps:["The shaded row is one box turning step by step around one axis.","In the blank below each, draw the same box at that turn, starting from the same centre.","Keep the box the same size every step: only the angle changes.","Draw the hidden back edges lightly so you see the whole box.","Check that the row looks like one box turning, not seven different boxes."],miss:["The box changing size or shape between steps.","Turning the wrong way halfway along the row."],done:"Every blank in your row has a box.",time:"About 35 minutes for one row; 5 minutes as a warm-up."},
+ headgrid:{steps:["Each shaded head is the same head turned left or right (columns) and tilted up or down (rows).","In the blank circle below, draw the side cut: an ellipse on the side of the ball, facing the same way as the reference.","Draw the centre line down the face and the brow line across it, both curving around the ball.","Hang the jaw from the side cut down to the chin on the centre line.","Add anime features on the guide lines: eyes halfway down the face, nose and mouth on the centre line."],miss:["A straight centre line on a turned head. It curves around the ball.","Ears in the wrong place. They sit just behind the side cut, between the brow and the nose."],done:"Every blank in your row has a head with its construction lines showing.",time:"About 3 minutes per head."},
+ planes:{steps:["The shaded row shows box heads: brow, nose and mouth lines on the front face, plus the jaw and the ear.","Below each, the same box is drawn in blue.","Find its front face. Draw the centre line down it, then the brow and nose lines across it, the same distance down as the reference.","Add the jaw wedge under the box and the ear on the side face.","Only then round the corners off into a head, on a new layer."],miss:["Lines across the face that ignore the box's perspective.","Putting features on the side face."],done:"Every blank box has face lines, a jaw and an ear.",time:"About 4 minutes per box."},
+ features:{steps:["Eyes: the eye is a ball. Draw the upper lid as a thick band wrapping round it, the lower lid thinner, then the iris as an ellipse that turns with the ball.","Nose: draw it as a wedge inside its box: the ridge, two sides and a flat bottom.","Mouth: it sits on a curved surface. Draw the centre line following the curve, then the lips above and below it.","Copy the reference above each blank at the same angle.","When a row is done, draw the same feature in anime style beside it."],miss:["A flat almond eye that doesn't turn with the ball.","A straight mouth line on a turned head."],done:"All 15 blanks are filled.",time:"About 25 minutes per row."},
+ lightsphere:{steps:["Study the big labelled sphere: highlight, light, halftone, core shadow, reflected light, cast shadow, occlusion shadow.","For each empty sphere, the arrow shows where the light comes from.","Fill it with a middle gray. On a Multiply layer, paint the shadow side; the core shadow is the darkest band, facing away from the light.","Add the cast shadow on the ground, away from the light and darkest right under the sphere.","Lighten the side facing the light and add a small highlight. Shade the forms row with the same light."],miss:["Reflected light as bright as the lit side. Keep it inside the shadow.","Blurry edges everywhere. The cast shadow is sharp where it touches the object."],done:"Every sphere and form is shaded, and every shadow points away from its arrow.",time:"About 40 minutes."},
+ stilllife:{steps:["The shaded frame at the start of each row is the answer.","Use only the gray swatches in the corner: 3 grays on the top row, 5 on the bottom. Colour-pick them.","Fill each object's lit side, shadow side and cast shadow with flat gray. No soft brush, no blending.","The light comes from the direction written above the frame.","Squint at your frame next to the answer: do the light and dark shapes match?"],miss:["Using grays that aren't in the swatches.","Shadows that don't match the light direction."],done:"Each empty frame is filled edge to edge with flat grays.",time:"About 40 minutes per row."},
+ silhouettes:{steps:["Each shaded figure is a pose drawn as one solid shape.","Below it, a blue line of action shows the curve of the same pose.","Fill the pose as one solid shape along that line: head, body, arms, legs. No outlines, no details.","Squint: can you tell what the figure is doing? If not, push the pose further.","Then do 10 more from Line of Action, 1 minute each."],miss:["Arms and legs hidden in front of the body. Pull them out so they show in the shape.","A stiff straight spine. Follow the curve."],done:"The blank row is filled and every shape reads when you squint.",time:"About 30 minutes."},
+ mannequin:{steps:["Each shaded figure is a mannequin built on a blue line of action.","Below it, the same line of action is given.","Build on it in order: head, ribcage egg, pelvis box, then the neck and spine joining them.","Add the limbs as tubes, with circles at the shoulders, elbows, hips and knees.","Check the proportions: about 7.5 heads tall, crotch at half height."],miss:["Starting with the outline instead of the masses.","Ribcage and pelvis facing the same way. Give them a twist."],done:"Every blank has a mannequin.",time:"About 5 minutes per figure."},
+ refimag:{steps:["Pick one body part per row (a torso, an arm, a leg) and find a photo of it.","Column 1: copy it from the photo in about 5 minutes.","Column 2: rebuild it from simple forms: boxes, cylinders and eggs.","Column 3: close the photo. Draw it from memory, turned about 45° from the photo.","Compare column 3 with the photo and write what you got wrong on the line under it."],miss:["Peeking at the photo in column 3.","Skipping the forms. They are what let you turn it."],done:"All 3 rows are done, with a note under each memory drawing.",time:"About 15 minutes per row."},
+ limbs:{steps:["Each shaded limb is built on 3 dots: shoulder or hip, elbow or knee, wrist or ankle.","Below it, the same 3 dots are given.","Put a ball on each dot for the joints.","Join them with tapered tubes, thicker near the body.","Add contour lines across each tube to show which way it turns."],miss:["Tubes the same width all the way down.","Contour lines curving the wrong way."],done:"Both blank rows are filled.",time:"About 40 minutes."},
+ grip:{steps:["Each frame has an object, with black dots where the fingertips touch.","Draw the palm as a box beside or behind the object.","Put the thumb on the opposite side from the fingers.","Wrap the fingers around the object as cylinders, ending on the dots.","Stuck? Look up a photo of a hand holding that object, or use Line of Action's hands mode."],miss:["Fingers lying on top of the object instead of wrapping round it.","All four fingers the same length."],done:"Every object has a hand holding it. Add them to your hands tally.",time:"3–5 minutes per hand."},
+ workflow:{steps:["Pick one finished anime illustration you like.","Copy it into the big frame in the order of the small frames: gesture and big shapes, clean lines, flat colours, shadows, lights, background and colour grade.","After each stage, screenshot it and paste it into the matching small frame.","Keep each stage on its own layer, the way the artist probably did.","On the line at the bottom, write one thing they do that you don't."],miss:["Rendering before the flats are right.","Copying the final look without thinking about how it was layered."],done:"The big frame is finished and all six small frames have a snapshot.",time:"70 minutes, or a whole Saturday for a full piece."},
+ lineweight:{steps:["The shaded row shows each form inked with the light from the top left.","Turn StreamLine on for your inking brush.","Ink each blue form below in one smooth stroke per line.","Make lines thicker on the shadow side (bottom right) and where one form overlaps another.","Keep lines thin on the side facing the light."],miss:["Every line the same thickness.","Short scratchy strokes instead of one stroke."],done:"All five forms are inked with clear thick and thin sides.",time:"About 30 minutes."},
+ lines:{steps:["Each line runs from a hollow dot to a solid dot.","Put your pen on the hollow dot and move your whole arm over the line 3 times without touching (ghosting).","Then draw it in one confident stroke, from the shoulder.","Trace the dashed lines first, then do the ones with only dots.","Don't fix a line that misses. Just do the next one."],miss:["Drawing slowly to be accurate. The line wobbles.","Drawing from the wrist. The lines curve."],done:"Every pair of dots is joined.",time:"About 15 minutes."},
+ ellipses:{steps:["Top row: trace each dashed ellipse twice.","Then in every box, draw an ellipse that touches all four sides.","Go round each ellipse 2–3 times in one motion.","Keep it smooth and even, even if it misses a side a little."],miss:["Pointy ends. An ellipse has rounded ends.","Stopping and starting. Keep the motion going."],done:"Every box has an ellipse.",time:"About 15 minutes."},
+ heads:{steps:["Each shaded head is finished: ball, side cut, centre line, brow, jaw.","Below each, an empty ball is given.","Draw the side cut facing the same way as the reference.","Draw the centre line and brow line, curving around the ball.","Hang the jaw from the side cut to the chin."],miss:["A side cut that's too small or too round.","A jaw too long for an anime face."],done:"Every ball has a head.",time:"About 2 minutes per head."},
+ torso:{steps:["The shaded row shows finished torsos: a ribcage egg on top, a pelvis bowl below, joined by the side muscles.","Below each, two boxes are given in blue.","Wrap a ribcage egg around the top box.","Wrap a pelvis bowl around the bottom box.","Join them with the side muscles: stretched on one side, squashed on the other."],miss:["Ribcage and pelvis lined up straight. Copy the twist.","No squash and stretch on the sides."],done:"Every pair of boxes has a torso.",time:"About 35 minutes."},
+ proportions:{steps:["Each column is one figure 7.5 heads tall. The blue lines are the landmarks.","Draw the head between the top two lines.","Hit each line with its landmark: chin, shoulders, chest, navel, crotch (half height), knees, feet.","Build the figure as a mannequin first.","Then try an anime version: a slightly smaller head and longer legs."],miss:["Legs too short. The crotch is at half the height.","A head too big for the figure."],done:"Every column has a figure on its landmark lines.",time:"About 30 minutes."},
+ gesture:{steps:["Open Line of Action's figure drawing and set the timer to 30 seconds or 1 minute.","In each frame, draw the line of action first: one curve through the whole pose.","Add the head, then the ribcage and pelvis masses.","Stop when the timer does, finished or not.","Fill every frame."],miss:["Drawing the outline or details.","Straightening the curve. Exaggerate it instead."],done:"Every frame has a gesture.",time:"15–40 minutes, depending on the day's plan."},
+ hands:{steps:["Each shaded hand is built from a box for the palm, a wedge for the thumb and cylinders for the fingers.","Below each, the palm box is given.","Add the thumb wedge on the correct side, starting near the wrist.","Add the fingers as cylinders on an arc, the middle finger longest.","Then soften it into a hand on a new layer."],miss:["Knuckles in a straight line. They sit on an arc.","The thumb attached too high."],done:"Every box has a hand.",time:"About 3 minutes per hand."},
+ folds:{steps:["Each shaded example shows one fold type around a blue shape.","Find the tension points first: where the cloth is pinned or pulled.","Draw the folds coming from those points.","Copy the same fold type into the blank below it.","Add a simple shadow inside each fold."],miss:["Random lines with no tension point.","Folds that don't wrap around the shape underneath."],done:"All seven fold types are copied.",time:"About 35 minutes."},
+ values:{steps:["Fill the nine dashed boxes with grays from white to black, matching by eye.","Check with the colour picker that the steps are evenly spaced.","Then shade each form with the light from its arrow.","Grayscale only."],miss:["Steps bunched up in the middle grays.","Forgetting the cast shadow."],done:"All nine boxes are filled and every form is shaded.",time:"About 35 minutes."},
+ celshade:{steps:["Fill each form with one flat colour (the flats).","Add a Multiply layer clipped on top.","Paint one shadow shape per form, on the side away from that row's light.","Keep the shadow edge hard, following the form."],miss:["Soft airbrushed shadows. Cel shading is hard-edged.","A shadow shape that ignores the form, like a straight line across a sphere."],done:"Every form has one clean shadow shape.",time:"About 35 minutes."},
+ colour:{steps:["Colour-pick the base swatch.","Shadow swatch: darker, and shifted toward purple or blue.","Light swatch: lighter, and shifted toward yellow or orange.","Then shade the sphere with your three colours."],miss:["Shadows that are just darker. Shift the hue too.","Colours that are too saturated."],done:"Every row has its shadow and light swatches and a shaded sphere.",time:"About 35 minutes."},
+ eyes:{steps:["Copy each shaded eye below it: the lid line first, then the iris, a dark band across the top of the iris, and two highlights.","Hair: draw 7 big clumps first, not single strands.","Shade each clump as a form, then add one band of shine across the clumps."],miss:["Drawing hair strand by strand.","Highlights pointing in different directions."],done:"All the blanks are filled.",time:"About 35 minutes."},
+ perspective:{steps:["The blue horizon and vanishing points are drawn for you.","From every blue face or edge, draw lines back to the vanishing points.","Use those lines to finish each box: back edges go to the same points.","Then turn two of the boxes into a seat and some steps."],miss:["Lines that miss the vanishing point.","Vertical edges that lean."],done:"Every blue start is a finished box.",time:"About 30 minutes."},
+ thumbs:{steps:["Pick one idea: a scene or a moment with your character.","In each frame, plan a different version in 5 minutes.","Use only the three grays from the key: big light and dark shapes, no detail.","At the end, circle your best one."],miss:["Adding detail.","Every thumbnail looking the same. Try a new camera angle each time."],done:"Every frame has a thumbnail and one is circled.",time:"About 5 minutes per frame."}
+};
+/* box challenge: the step-by-step diagram and the reference page */
+function boxSteps(P,{x,y,w,h}){
+  const cells=grid(3,2,{x0:x,y0:y,x1:x+w,y1:y+h,gx:24,gy:24}),T=["1. Horizon and two far points","2. The nearest vertical edge","3. Edges toward both points","4. The two side edges","5. Back edges cross: far corner","6. Extend to check, then weight"];
+  cells.forEach((c,i)=>{refCell(P,c,"");P.text(T[i],c.x+16,c.y+40,{size:24,weight:650,c:INKC});
+    const H=c.y+c.h*.36,L=c.x+18,R=c.x+c.w-18,o={x0:c.cx-c.w*.03,yt:c.y+c.h*.56,yb:c.y+c.h*.8,H,L,R,wl:c.w*.11,wr:c.w*.13},p=box2pts(o),ln=(a,b,col=INKC,wd=4,d)=>P.line(a[0],a[1],b[0],b[1],col,wd,d);
+    horizon(P,c.x+10,c.x+c.w-10,H,L,R,false);
+    if(i>=1)ln(p.NT,p.NB);
+    if(i===2){[p.NT,p.NB].forEach(q=>{ln(q,p.VL,BL,2.2,[10,9]);ln(q,p.VR,BL,2.2,[10,9])});ln(p.NT,p.LT);ln(p.NT,p.RT);ln(p.NB,p.LB);ln(p.NB,p.RB)}
+    if(i===3){ln(p.NT,p.LT);ln(p.NT,p.RT);ln(p.NB,p.LB);ln(p.NB,p.RB);ln(p.LT,p.LB);ln(p.RT,p.RB);[p.LT,p.RT].forEach((q,k)=>ln(q,k?p.VL:p.VR,BL,2.2,[10,9]))}
+    if(i===4){ln(p.NT,p.LT);ln(p.NT,p.RT);ln(p.NB,p.LB);ln(p.NB,p.RB);ln(p.LT,p.LB);ln(p.RT,p.RB);ln(p.LT,p.FT);ln(p.RT,p.FT);P.dot(p.FT[0],p.FT[1],8,"#B8342B");ln(p.LB,p.FB,BLH,2.2,[5,10]);ln(p.RB,p.FB,BLH,2.2,[5,10]);ln(p.FT,p.FB,BLH,2.2,[5,10])}
+    if(i===5)box2(P,o,{ext:2.2,weight:true});
+    if(i===0)P.text("far point",L+14,H+34,{size:20,c:"#2F8AB4"}),P.text("far point",R-14,H+34,{size:20,c:"#2F8AB4",align:"right"});
+  })}
+function boxRefs(P){
+  const x0=MX,x1=SW-MX,y0=TOP,yM=TOP+1000,H=y0+470,L=x0+10,R=x1-10;
+  P.fill(x0,y0,x1-x0,yM-y0,TINT);P.text("One horizon, two vanishing points: every box on this page shares them. Follow any thin line and it ends at a blue dot.",x0+20,y0+44,{size:26,weight:650,c:INKC});
+  horizon(P,x0,x1,H,L,R);
+  const B=[[.24,-360,-210,95,110],[.52,-380,-240,130,100],[.8,-330,-190,120,90],[.26,-80,100,110,90],[.46,-110,120,80,140],[.66,-90,110,150,80],[.87,-120,90,90,110],[.27,170,330,120,130],[.56,190,380,150,120],[.83,160,300,100,100]];
+  P.clip(x0,y0,x1-x0,yM-y0,()=>B.forEach(([fx,a,b,wl,wr])=>box2(P,{x0:x0+(x1-x0)*fx,yt:H+a,yb:H+b,H,L,R,wl,wr},{ext:1.6,extC:BLH,weight:true,lw:3.6})));
+  [["Above your eye:","you see the bottom",H-300],["At eye level:","no top or bottom",H+60],["Below your eye:","you see the top",H+250]].forEach(([a,b,yy])=>{P.text(a,x0+30,yy,{size:26,weight:750,c:"#14709B"});P.text(b,x0+30,yy+36,{size:26,weight:500,c:"#14709B"})});
+  /* mistakes */
+  const cy=yM+50;P.text("Common mistakes: the wrong version, then the fix",x0,cy+20,{size:30,weight:750,c:INKC});
+  const cells=grid(6,1,{x0,y0:cy+50,x1,y1:BOT,gx:22});
+  const M=[["Wrong: back edges spread apart",{lean:0,flip:true}],["Right: they come together",{}],["Wrong: the verticals lean",{lean:26}],["Right: verticals stay vertical",{}],["Wrong: points too close, stretched",{close:true}],["Right: points far away",{}]];
+  cells.forEach((c,i)=>{const[t,m]=M[i];refCell(P,c,"");P.text(t,c.x+14,c.y+c.h-16,{size:21,weight:650,c:i%2?"#14709B":"#B8342B"});
+    const H2=c.y+c.h*.24,base={x0:c.cx,yt:c.y+c.h*.42,yb:c.y+c.h*.74,H:H2,wl:c.w*.24,wr:c.w*.28};
+    let L2=c.cx-1400,R2=c.cx+1400;if(m.flip){L2=c.cx+900;R2=c.cx-900}if(m.close){L2=c.cx-c.w*.3;R2=c.cx+c.w*.36}
+    P.clip(c.x,c.y,c.w,c.h,()=>{P.line(c.x+8,H2,c.x+c.w-8,H2,BL,2);box2(P,{...base,L:L2,R:R2,lean:m.lean||0},{lw:3.6,ext:m.close?1.6:0,extC:BLH})})});
+}
+const PAGE_LBL={guide:"How to do it",refs:"References",practice:"Practice"};
+const pagesOf=s=>s.refs?["guide","refs","practice"]:["guide","practice"];
+function wrapText(P,t,x,y,maxW,{size=30,weight=450,c=T2,lh=1.42}={}){const ctx=P.ctx;ctx.font=`${weight} ${size}px "Bricolage Grotesque", sans-serif`;let line="";const out=[];for(const wd of t.split(" ")){const tr=line?line+" "+wd:wd;if(ctx.measureText(tr).width>maxW&&line){out.push(line);line=wd}else line=tr}if(line)out.push(line);out.forEach((l,i)=>P.text(l,x,y+i*size*lh,{size,weight,c}));return y+out.length*size*lh}
+function pageHead(P,s,title,sub,kind){const ps=pagesOf(s),i=ps.indexOf(kind)+1;
+  P.text(title,MX,140,{size:64,weight:750,c:INKC});P.text(sub,MX,200,{size:31});
+  P.text(`Inked · page ${i} of ${ps.length}`,SW-MX,140,{size:34,weight:750,c:INKC,align:"right"});P.text(`${s.tag}  ·  ${fmt(today(),{day:"numeric",month:"short",year:"numeric"})}`,SW-MX,200,{size:27,align:"right"});
+  P.line(MX,236,SW-MX,236,BL,2.4,[14,12])}
+function paintGuide(s,P,ctx,scale){
+  const g=GUIDE[s.id]||{steps:[s.how],miss:[],done:"",time:""},ps=pagesOf(s),xL=MX,wL=1140,xR=MX+wL+90,wR=SW-MX-xR;
+  pageHead(P,s,"How to: "+s.t,ps.includes("refs")?"Read this page first. Page 2 shows finished examples; page 3 is the one you draw on.":"Read this page first. Page 2 is the one you draw on.","guide");
+  let y=TOP+30;P.text("What it's for",xL,y,{size:32,weight:750,c:INKC});y=wrapText(P,s.why,xL,y+46,wL,{size:28})+30;
+  P.text("Step by step",xL,y,{size:32,weight:750,c:INKC});y+=50;
+  g.steps.forEach((t,i)=>{P.ctx.beginPath();P.ctx.arc(xL+20,y-10,20,0,Math.PI*2);P.ctx.fillStyle="#14709B";P.ctx.fill();P.text(String(i+1),xL+20,y,{size:24,weight:750,c:"#fff",align:"center"});y=wrapText(P,t,xL+58,y,wL-58,{size:28,c:INKC})+16});
+  if(g.miss.length){y+=14;P.text("Watch out for",xL,y,{size:32,weight:750,c:INKC});y+=48;g.miss.forEach(t=>{P.text("×",xL+8,y,{size:30,weight:750,c:"#B8342B"});y=wrapText(P,t,xL+58,y,wL-58,{size:27})+10})}
+  if(g.done){y+=14;P.text("You're done when",xL,y,{size:32,weight:750,c:INKC});y=wrapText(P,g.done,xL,y+46,wL,{size:27})+8}
+  if(g.time)P.text("Time: "+g.time,xL,Math.min(BOT-10,y+40),{size:27,weight:650,c:"#14709B"});
+  if(s.demo){P.text("The steps, drawn",xR,TOP+30,{size:32,weight:750,c:INKC});s.demo(P,{x:xR,y:TOP+60,w:wR,h:BOT-TOP-60});return}
+  const k=wR/SW,hh=SHH*k,yy=TOP+60;P.text(`Page ${ps.length}: the page you draw on`,xR,TOP+30,{size:32,weight:750,c:INKC});
+  ctx.save();ctx.translate(xR,yy);ctx.scale(k,k);ctx.fillStyle="#fff";ctx.fillRect(0,0,SW,SHH);const P2=pen(ctx,scale*k);P2.text(s.t,MX,140,{size:64,weight:750,c:INKC});P2.text(s.how,MX,200,{size:31});P2.line(MX,236,SW-MX,236,BL,2.4,[14,12]);s.draw(P2,rng(s.id+(s.daily?today():"")));ctx.restore();
+  P.rect(xR,yy,wR,hh,BL,2.4,null,10);
+  wrapText(P,"Open page "+ps.length+" in Procreate and draw on a new layer above it. Any shaded cell on it is a finished example to copy.",xR,yy+hh+50,wR,{size:26,c:INKC});
+}
+async function paintPage(s,kind,ctx,scale){
+  await fontsReady();ctx.save();ctx.setTransform(scale,0,0,scale,0,0);ctx.fillStyle="#fff";ctx.fillRect(0,0,SW,SHH);const P=pen(ctx,scale);
+  if(kind==="guide")paintGuide(s,P,ctx,scale);
+  else if(kind==="refs"){pageHead(P,s,"References: "+s.t,"Finished examples. Study them, then draw on the last page.","refs");s.refs(P,rng(s.id))}
+  else{pageHead(P,s,s.t,s.how,"practice");s.draw(P,rng(s.id+(s.daily?today():"")))}
+  ctx.restore()}
+/* a tiny PDF writer: one A4 landscape JPEG per page */
+async function makePDF(id){
+  const s=SH[id],enc=new TextEncoder(),parts=[],offs=[];let len=0;const push=b=>{const u=typeof b==="string"?enc.encode(b):b;parts.push(u);len+=u.length};
+  const imgs=[];for(const kind of pagesOf(s)){const c=document.createElement("canvas");c.width=OUTW;c.height=OUTH;await paintPage(s,kind,c.getContext("2d"),OUTS);const b=await new Promise(r=>c.toBlob(r,"image/jpeg",.9));c.width=c.height=1;imgs.push(new Uint8Array(await b.arrayBuffer()))}
+  const n=imgs.length,W=841.89,Hh=595.28,obj=(num,body)=>{offs[num]=len;push(`${num} 0 obj\n`);body();push("\nendobj\n")};
+  push("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
+  obj(1,()=>push("<< /Type /Catalog /Pages 2 0 R >>"));
+  obj(2,()=>push(`<< /Type /Pages /Count ${n} /Kids [${imgs.map((_,i)=>`${3+i*3} 0 R`).join(" ")}] >>`));
+  imgs.forEach((im,i)=>{const pg=3+i*3,ix=pg+1,cn=pg+2,cs=`q ${W} 0 0 ${Hh} 0 0 cm /Im0 Do Q`;
+    obj(pg,()=>push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${Hh}] /Resources << /XObject << /Im0 ${ix} 0 R >> >> /Contents ${cn} 0 R >>`));
+    obj(ix,()=>{push(`<< /Type /XObject /Subtype /Image /Width ${OUTW} /Height ${OUTH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.length} >>\nstream\n`);push(im);push("\nendstream")});
+    obj(cn,()=>push(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`))});
+  const total=3+n*3,xref=len;push(`xref\n0 ${total}\n0000000000 65535 f \n`);for(let i=1;i<total;i++)push(String(offs[i]).padStart(10,"0")+" 00000 n \n");
+  push(`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  return new File(parts,`inked-${id}-${today()}.pdf`,{type:"application/pdf"})}
+
+SH.boxes.demo=boxSteps;SH.boxes.refs=boxRefs;
 let fontsP=null;
 function fontsReady(){return fontsP||(fontsP=(document.fonts?Promise.all(['750 64px "Bricolage Grotesque"','500 30px "Bricolage Grotesque"','400 40px Kalam'].map(f=>document.fonts.load(f))):Promise.resolve()).catch(()=>{}))}
-async function paintSheet(s,ctx,scale){
-  await fontsReady();ctx.save();ctx.setTransform(scale,0,0,scale,0,0);ctx.fillStyle="#fff";ctx.fillRect(0,0,SW,SHH);
-  const P=pen(ctx,scale);
-  P.text(s.t,MX,140,{size:64,weight:750,c:INKC});P.text(s.how,MX,200,{size:31});
-  P.text("Inked",SW-MX,140,{size:34,weight:750,c:INKC,align:"right"});P.text(`${s.tag}  ·  ${fmt(today(),{day:"numeric",month:"short",year:"numeric"})}`,SW-MX,200,{size:27,align:"right"});
-  P.line(MX,236,SW-MX,236,BL,2.4,[14,12]);
-  s.draw(P,rng(s.id+(s.daily?today():"")));ctx.restore();
-}
+async function paintSheet(s,ctx,scale){return paintPage(s,"practice",ctx,scale)}
 const sheetCache=new Map();
-async function sheetBlob(id){const k=id+today();if(sheetCache.has(k))return sheetCache.get(k);
-  const c=document.createElement("canvas");c.width=SW;c.height=SHH;await paintSheet(SH[id],c.getContext("2d"),1);
-  const b=await new Promise(r=>c.toBlob(r,"image/png"));c.width=c.height=1;
-  const v={url:URL.createObjectURL(b),file:new File([b],`inked-${id}-${today()}.png`,{type:"image/png"})};sheetCache.set(k,v);return v}
+async function sheetBlob(id,kind="practice"){const k=id+kind+today();if(sheetCache.has(k))return sheetCache.get(k);
+  const c=document.createElement("canvas");c.width=OUTW;c.height=OUTH;await paintPage(SH[id],kind,c.getContext("2d"),OUTS);
+  const b=await new Promise(r=>c.toBlob(r,"image/png"));c.width=c.height=1;const n=pagesOf(SH[id]).indexOf(kind)+1;
+  const v={url:URL.createObjectURL(b),file:new File([b],`inked-${id}-${today()}-${n}-${kind}.png`,{type:"image/png"})};sheetCache.set(k,v);return v}
+async function sheetPages(id){const out=[];for(const kind of pagesOf(SH[id]))out.push({kind,...await sheetBlob(id,kind)});return out}
 let previewRun=0;
 async function drawPreviews(){const run=++previewRun,cs=[...document.querySelectorAll("canvas[data-sheet]")],dpr=Math.min(2,window.devicePixelRatio||1);
   for(const c of cs){if(run!==previewRun)return;const pw=Math.round((c.clientWidth||320)*dpr);c.width=pw;c.height=Math.round(pw*SHH/SW);await paintSheet(SH[c.dataset.sheet],c.getContext("2d"),pw/SW);await new Promise(r=>setTimeout(r,0))}
   for(const c of cs){if(run!==previewRun)return;await sheetBlob(c.dataset.sheet);await new Promise(r=>setTimeout(r,40))}}
 function sheetCard(s,primary){return `<article class="sheet" id="sh-${s.id}"><button class="sheet-prev" type="button" data-zoom="${s.id}" aria-label="View the ${esc(s.t)} sheet larger"><canvas data-sheet="${s.id}" width="400" height="300" aria-hidden="true"></canvas></button>
-  <div class="sheet-body"><h3>${esc(s.t)}</h3><p class="sheet-wk">${esc(s.tag)}${s.daily?" · new layout every day":""}</p><p class="sheet-why">${esc(s.why)}</p><button class="btn${primary?" primary":""}" type="button" data-save="${s.id}">${icon("i-down")}<span>Save sheet</span></button></div></article>`}
+  <div class="sheet-body"><h3>${esc(s.t)}</h3><p class="sheet-wk">${esc(s.tag)}${s.daily?" · new layout every day":""}</p><p class="sheet-why">${esc(s.why)}</p><p class="sheet-pages">${pagesOf(s).length} A4 pages: ${pagesOf(s).map(k=>PAGE_LBL[k].toLowerCase()).join(", ")}</p><div class="sheet-act"><button class="btn${primary?" primary":""}" type="button" data-save="${s.id}">${icon("i-down")}<span>Save ${pagesOf(s).length} pages</span></button><button class="btn" type="button" data-pdf="${s.id}">${icon("i-down")}<span>PDF</span></button></div></div></article>`}
 function sheetGrid(list,primary){return `<div class="sheets">${list.map(s=>sheetCard(s,primary)).join("")}</div>`}
 function renderSheets(sub){
   const n=curWeek(),mine=weekSheets(n),warm=SHEETS.filter(s=>s.warm&&!mine.includes(s)),rest=SHEETS.filter(s=>!mine.includes(s)&&!warm.includes(s));
   $("#main").innerHTML=`<div class="head">${construct}<h1>Practice sheets</h1><p class="lede">Blue-line pages to draw over in Procreate, one for each skill in the plan. The blue stays underneath as a guide; your ink goes on a layer above it.</p></div>
    <div class="howto"><h3>Using a sheet in Procreate</h3><ol>
-    <li>Tap <b>Save sheet</b>. On the iPad, choose <b>Save Image</b>. On your phone you can AirDrop it to the iPad instead.</li>
-    <li>In Procreate's Gallery, tap <b>Photo</b> and pick the sheet. It opens as its own 2732 × 2048 canvas.</li>
+    <li>Every sheet is a set of A4 pages: <b>how to do it</b>, sometimes <b>references</b>, then the <b>practice</b> page. Tap a preview to read them all.</li>
+    <li>Tap <b>Save pages</b>. On the iPad, choose <b>Save Images</b>. <b>PDF</b> gives you one A4 file for printing or Files.</li>
+    <li>In Procreate's Gallery, tap <b>Photo</b> and pick the practice page. It opens as an A4 canvas (3508 × 2480). Keep the how-to page open beside it in Photos with Split View.</li>
     <li>Add a layer above it, lock the sheet layer, and draw on the new layer.</li>
     <li>Page full? Log the session and attach a screenshot of it.</li></ol></div>
    ${mine.length?`<h2>Week ${n}: ${esc(WEEKS[n-1].title)}</h2>${sheetGrid(mine,true)}`:""}
@@ -1530,15 +1657,24 @@ function renderSheets(sub){
 }
 function dlSheet(v){const a=document.createElement("a");a.href=v.url;a.download=v.file.name;document.body.appendChild(a);a.click();a.remove()}
 async function saveSheet(btn){
-  const id=btn.dataset.save,lbl=btn.querySelector("span"),k=id+today(),touch=matchMedia("(pointer:coarse)").matches&&!!navigator.canShare;
-  if(!sheetCache.has(k)){btn.disabled=true;lbl.textContent="Preparing…";await sheetBlob(id);btn.disabled=false;if(touch){lbl.textContent="Ready: tap to save";return}}
-  const v=sheetCache.get(k);
-  if(touch&&navigator.canShare({files:[v.file]})){try{await navigator.share({files:[v.file],title:SH[id].t});lbl.textContent="Save sheet"}catch(e){if(e.name!=="AbortError"){dlSheet(v);lbl.textContent="Save sheet"}}return}
-  dlSheet(v);lbl.textContent="Saved";setTimeout(()=>{lbl.textContent="Save sheet"},2500);
+  const id=btn.dataset.save,lbl=btn.querySelector("span"),orig=lbl.textContent,n=pagesOf(SH[id]).length,ready=pagesOf(SH[id]).every(k=>sheetCache.has(id+k+today())),touch=matchMedia("(pointer:coarse)").matches&&!!navigator.canShare;
+  if(!ready){btn.disabled=true;lbl.textContent="Preparing…";await sheetPages(id);btn.disabled=false;if(touch){lbl.textContent="Ready: tap to save";return}}
+  const ps=await sheetPages(id),files=ps.map(p=>p.file);
+  if(touch&&navigator.canShare({files})){try{await navigator.share({files,title:SH[id].t});lbl.textContent=orig}catch(e){if(e.name!=="AbortError"){for(const p of ps){dlSheet(p);await new Promise(r=>setTimeout(r,400))}lbl.textContent=orig}}return}
+  for(const p of ps){dlSheet(p);await new Promise(r=>setTimeout(r,400))}lbl.textContent="Saved";setTimeout(()=>{lbl.textContent=orig},2500);
+}
+const pdfCache=new Map();
+async function savePDF(btn){
+  const id=btn.dataset.pdf,lbl=btn.querySelector("span"),k=id+today(),touch=matchMedia("(pointer:coarse)").matches&&!!navigator.canShare;
+  if(!pdfCache.has(k)){btn.disabled=true;lbl.textContent="Preparing…";const f=await makePDF(id);pdfCache.set(k,{file:f,url:URL.createObjectURL(f)});btn.disabled=false;if(touch){lbl.textContent="Ready: tap";return}}
+  const v=pdfCache.get(k);
+  if(touch&&navigator.canShare({files:[v.file]})){try{await navigator.share({files:[v.file],title:SH[id].t});lbl.textContent="PDF"}catch(e){if(e.name!=="AbortError"){dlSheet(v);lbl.textContent="PDF"}}return}
+  dlSheet(v);lbl.textContent="PDF";
 }
 document.addEventListener("click",async e=>{
   const sv=e.target.closest("[data-save]");if(sv){saveSheet(sv);return}
-  const z=e.target.closest("[data-zoom]");if(z){const s=SH[z.dataset.zoom];const v=await sheetBlob(s.id);$("#viewer-img").innerHTML=`<img src="${v.url}" alt="${esc(s.t)} practice sheet">`;$("#viewer-cap").textContent=s.t;$("#viewer").showModal()}
+  const pf=e.target.closest("[data-pdf]");if(pf){savePDF(pf);return}
+  const z=e.target.closest("[data-zoom]");if(z){const s=SH[z.dataset.zoom];const vi=$("#viewer-img");vi.className="pages";vi.innerHTML=`<p class="pg-wait">Drawing the pages…</p>`;$("#viewer-cap").textContent=s.t;$("#viewer").showModal();const ps=await sheetPages(s.id);vi.innerHTML=ps.map((p,i)=>`<figure><figcaption>Page ${i+1} of ${ps.length}: ${PAGE_LBL[p.kind]}</figcaption><img src="${p.url}" alt="${esc(s.t)}, page ${i+1}: ${PAGE_LBL[p.kind]}"></figure>`).join("")}
 });
 
 /* ---------- rail ---------- */
@@ -1836,7 +1972,7 @@ async function importData(e){
 /* ---------- viewer + global events ---------- */
 document.addEventListener("click",async e=>{
   const v=e.target.closest("[data-view]");
-  if(v){const[sid,ix]=v.dataset.view.split(":");const s=S.sessions.find(x=>x.id===sid);if(!s)return;const u=await photoURL(shotsOf(s)[+ix||0]);if(!u)return;$("#viewer-img").innerHTML=`<img src="${u}" alt="Drawing from ${esc(fmt(s.date,{day:"numeric",month:"long"}))}">`;$("#viewer-cap").textContent=`${fmt(s.date,{weekday:"short",day:"numeric",month:"long"})} · week ${s.week} · ${s.title||partsOf(s).join(", ")}${s.note?" · "+s.note:""}`;$("#viewer").showModal();return}
+  if(v){const[sid,ix]=v.dataset.view.split(":");const s=S.sessions.find(x=>x.id===sid);if(!s)return;const u=await photoURL(shotsOf(s)[+ix||0]);if(!u)return;$("#viewer-img").className="";$("#viewer-img").innerHTML=`<img src="${u}" alt="Drawing from ${esc(fmt(s.date,{day:"numeric",month:"long"}))}">`;$("#viewer-cap").textContent=`${fmt(s.date,{weekday:"short",day:"numeric",month:"long"})} · week ${s.week} · ${s.title||partsOf(s).join(", ")}${s.note?" · "+s.note:""}`;$("#viewer").showModal();return}
   const d=e.target.closest("[data-del]");
   if(d){const s=S.sessions.find(x=>x.id===d.dataset.del);if(!s)return;if(!confirm(`Delete the ${fmt(s.date)} session (${hours(s.hours)} h)? This can't be undone.`))return;S.sessions=S.sessions.filter(x=>x!==s);shotsOf(s).forEach(p=>{DB.del(p).catch(()=>{});urlCache.delete(p)});if(editId===s.id)editId=null;save();route();return}
   const ed=e.target.closest("[data-edit]");
