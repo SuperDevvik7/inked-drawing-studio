@@ -605,6 +605,67 @@ function headInk(P,cx,cy,r,ang){const R=v=>rot3(v.map(a=>a*r),ang),S=p=>[cx+p[0]
   arc(a=>[0,Math.cos(a),Math.sin(a)],.85,2.29,4);line([[0,-.75,.66],[0,-1.12,.6],[0,-1.45,.5]],4); // 3 centre line to the chin
   arc(a=>[Math.cos(a)*.75,0,Math.sin(a)*.75+.25],.5,2.64,4);                       // 4 brow line across the face
   line([[side*.66,-.75,0],[side*.55,-1.1,.22],[side*.2,-1.4,.45],[0,-1.45,.5],[f*.2,-1.4,.47],[f*.5,-1.1,.32],[f*.66,-.72,.18]])} // 5 jaw, ear to chin and up the far side
+const TINT="#F2F8FB";
+function refCell(P,c,label){P.fill(c.x,c.y,c.w,c.h,TINT);if(label)P.text(label,c.x+14,c.y+c.h-12,{size:22,weight:650,c:INKC})}
+function turnCell(P,c,label="Your turn"){P.rect(c.x,c.y,c.w,c.h,BLH,2,[8,10],12);P.text(label,c.x+14,c.y+c.h-12,{size:22})}
+function hull(pts){pts=pts.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);const lo=[],up=[];for(const q of pts){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q)}for(const q of pts.slice().reverse()){while(up.length>1&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q)}return lo.slice(0,-1).concat(up.slice(0,-1))}
+function ellipsoid(P,cx,cy,c3,ax,ang,col=INKC,w=4.5){const pts=[];for(let i=0;i<40;i++)for(let j=1;j<20;j++){const th=i/40*2*Math.PI,ph=j/20*Math.PI;const p=rot3([c3[0]+ax[0]*Math.sin(ph)*Math.cos(th),c3[1]+ax[1]*Math.cos(ph),c3[2]+ax[2]*Math.sin(ph)*Math.sin(th)],ang);pts.push([cx+p[0],cy-p[1]])}P.poly(hull(pts),col,w,null,true)}
+/* hands */
+const POSES=[["Open, relaxed",[.15,.2,.25,.3],.15,0],["Spread wide",[0,.04,.06,.1],0,.3],["Half curled",[.55,.62,.66,.7],.5,0],["Fist",[1.45,1.5,1.5,1.45],1.1,0],["Pointing",[0,1.45,1.5,1.45],.9,0]];
+function handRef(P,cx,cy,u,ang,[,curl,tc,spread]){
+  const S=v=>{const p=rot3(v,ang);return[cx+p[0],cy-p[1]]},lw=4,ctx=P.ctx;
+  box3(P,cx,cy,[u,u*1.05,u*.34],ang,{c:INKC,lw:4});
+  const cap=(pts,fw)=>{ctx.beginPath();ctx.moveTo(...pts[0]);pts.slice(1).forEach(q=>ctx.lineTo(...q));P.s(INKC,fw+2*lw);ctx.stroke();ctx.beginPath();ctx.moveTo(...pts[0]);pts.slice(1).forEach(q=>ctx.lineTo(...q));P.s(TINT,fw);ctx.stroke()};
+  const xs=[.375,.125,-.125,-.375],len=[.74,.92,1.0,.95],seg=[.45,.3,.25];
+  [0,1,2,3].forEach(i=>{let p=[xs[i]*u,.5*u,0],th=0;const pts=[S(p)],sx=spread*(xs[i]/.375);seg.forEach(sg=>{th+=curl[3-i];const L=sg*len[i]*u;p=[p[0]+sx*L,p[1]+Math.cos(th)*L,p[2]+Math.sin(th)*L];pts.push(S(p))});cap(pts,u*.17)});
+  const k=Math.min(1,tc/1.1),d0=norm([.8,.6,.3]),d1=norm([-.55,.35,.8]),dir=t=>norm(d0.map((a,i)=>a+(d1[i]-a)*t));
+  let p=[.46*u,-.2*u,.1*u];const tp=[S(p)];[[.34,k*.7],[.3,k]].forEach(([sg,t])=>{const d=dir(t);p=p.map((a,i)=>a+d[i]*sg*u);tp.push(S(p))});cap(tp,u*.19)}
+/* folds */
+const FOLDS=[["Pipe","Hangs from one straight edge"],["Zigzag","Bunched along a tube"],["Spiral","Wraps around a tube, like a sleeve"],["Half-lock","Where a tube bends: elbow, knee"],["Diaper","Sags between two pins"],["Drop","Falls from one pin"],["Inert","Lies on the floor"],["Your choice","Any fold from a photo"]];
+function foldGuide(P,i,x,y,w,H){
+  if(i===0)P.line(x-w*.32,y-H*.42,x+w*.32,y-H*.42,BL,4);
+  if(i===1)tube(P,x-w*.34,y,x+w*.34,y,H*.2);
+  if(i===2)tube(P,x-w*.24,y+H*.3,x+w*.24,y-H*.28,H*.16);
+  if(i===3){tube(P,x-w*.3,y-H*.25,x,y+H*.2,H*.14);tube(P,x,y+H*.2,x+w*.3,y-H*.2,H*.14)}
+  if(i===4){P.dot(x-w*.3,y-H*.32,10);P.dot(x+w*.3,y-H*.32,10)}
+  if(i===5)P.dot(x,y-H*.4,10);
+  if(i===6)P.line(x-w*.4,y+H*.38,x+w*.4,y+H*.38,BL,3.4)}
+function foldInk(P,i,x,y,w,H){const L=(pts,wd=4.5)=>smooth(P,pts,INKC,wd);
+  if(i===0){const t=y-H*.42,b=y+H*.36,xl=x-w*.32,xr=x+w*.32,n=6;L([[xl,t],[xl-6,y],[xl-14,b]]);L([[xr,t],[xr+6,y],[xr+14,b]]);
+    for(let k=1;k<n;k++){const xx=xl+(xr-xl)*k/n;L([[xx,t+8],[xx+(k%2?-6:6),y],[xx+(k-n/2)*5,b-10]],3.6)}
+    const hem=[];for(let k=0;k<=24;k++){const xx=xl-14+(xr-xl+28)*k/24;hem.push([xx,b+Math.sin(k/24*Math.PI*2*n)*H*.035])}L(hem)}
+  if(i===1){const r=H*.2,x1=x-w*.34,x2=x+w*.34,n=7;const top=[],bot=[];for(let k=0;k<=n*2;k++){const xx=x1+(x2-x1)*k/(n*2);top.push([xx,y-r+(k%2?-6:6)]);bot.push([xx,y+r+(k%2?6:-6)])}L(top);L(bot);
+    for(let k=0;k<n;k++){const a=x1+(x2-x1)*(k+.2)/n,b=x1+(x2-x1)*(k+.8)/n;P.poly([[a,y-r+8],[(a+b)/2+8,y-r*.1],[a+4,y+r*.3],[b,y+r-8]],INKC,3.6)}}
+  if(i===2){const ax=[x-w*.24,y+H*.3],bx=[x+w*.24,y-H*.28],r=H*.16,dx=bx[0]-ax[0],dy=bx[1]-ax[1],len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len,nx=-uy,ny=ux;
+    for(let k=0;k<5;k++){const t=.06+k*.17,a=[ax[0]+dx*t,ax[1]+dy*t],b=[ax[0]+dx*(t+.2),ax[1]+dy*(t+.2)];L([[a[0]+nx*r,a[1]+ny*r],[(a[0]+b[0])/2+ux*r*.25,(a[1]+b[1])/2+uy*r*.25],[b[0]-nx*r,b[1]-ny*r]],3.8)}}
+  if(i===3){const j=[x,y+H*.2],r=H*.14;for(let k=0;k<3;k++){const o=r*(.25+k*.32);L([[j[0]-w*.11,j[1]-o-H*.08],[j[0],j[1]-o*.4-H*.02],[j[0]+w*.11,j[1]-o-H*.08]],3.8)}L([[j[0]-w*.05,j[1]+r*.9],[j[0],j[1]+r*1.15],[j[0]+w*.05,j[1]+r*.9]],3.8)}
+  if(i===4){const a=[x-w*.3,y-H*.32],b=[x+w*.3,y-H*.32];for(let k=0;k<4;k++){const sag=H*(.62-k*.13);L([[a[0],a[1]],[x-w*.15,a[1]+sag*.8],[x,a[1]+sag],[x+w*.15,a[1]+sag*.8],[b[0],b[1]]],k===0?4.6:3.6)}}
+  if(i===5){const pin=[x,y-H*.4],b=y+H*.38;for(let k=-3;k<=3;k++){L([[pin[0],pin[1]],[pin[0]+k*w*.035,y],[pin[0]+k*w*.075,b]],Math.abs(k)===3?4.6:3.4)}const hem=[];for(let k=0;k<=12;k++){const xx=x-w*.225+w*.45*k/12;hem.push([xx,b+Math.sin(k*Math.PI/2)*H*.03])}L(hem)}
+  if(i===6){const f=y+H*.38;L([[x-w*.38,f],[x-w*.3,f-H*.18],[x-w*.1,f-H*.3],[x+w*.12,f-H*.22],[x+w*.3,f-H*.28],[x+w*.38,f]]);L([[x-w*.22,f-H*.05],[x-w*.12,f-H*.2],[x,f-H*.12]],3.6);L([[x+w*.05,f-H*.03],[x+w*.15,f-H*.17],[x+w*.26,f-H*.14]],3.6)}
+  if(i===7){P.text("Pick a fold from a photo,",x,y-6,{size:24,align:"center",c:INKC});P.text("draw it here, then below.",x,y+26,{size:24,align:"center",c:INKC})}}
+/* torso */
+function torsoGuide(P,c,u,a1,a2,off){const tx=c.cx,ty=c.cy-.55*u,px=c.cx+off*u,py=c.cy+.85*u;box3(P,tx,ty,[u,1.15*u,.7*u],a1);box3(P,px,py,[.95*u,.6*u,.65*u],a2);
+  const a=rot3([0,-.575*u,0],a1),b=rot3([0,.3*u,0],a2),n=rot3([0,.575*u,0],a1);P.line(tx+a[0],ty-a[1],px+b[0],py-b[1],BL,3,[12,10]);P.line(tx+n[0],ty-n[1],tx+n[0]*1.2,ty-n[1]-.4*u,BLF,3,[12,10]);return{tx,ty,px,py}}
+function torsoInk(P,u,a1,a2,{tx,ty,px,py}){const S=(v,a,x,y)=>{const p=rot3(v,a);return[x+p[0],y-p[1]]};
+  ellipsoid(P,tx,ty,[0,.03*u,0],[.56*u,.66*u,.42*u],a1);ellipsoid(P,px,py,[0,0,0],[.52*u,.34*u,.38*u],a2);
+  const arch=[];for(let k=0;k<=16;k++){const t=-1+k/8,x=.34*u*t,yy=-.2*u-.4*u*t*t,zz=.42*u*Math.sqrt(Math.max(0,1-(x/(.56*u))**2-((yy-.03*u)/(.66*u))**2));const p=rot3([x,yy,zz],a1);if(p[2]>0)arch.push([tx+p[0],ty-p[1]])}if(arch.length>2)smooth(P,arch,INKC,4);
+  [-1,1].forEach(sd=>{const A=S([sd*.5*u,-.32*u,0],a1,tx,ty),B=S([sd*.48*u,.1*u,0],a2,px,py),M=[(A[0]+B[0])/2,(A[1]+B[1])/2],C=[(tx+px)/2,(ty+py)/2];smooth(P,[A,[M[0]+(C[0]-M[0])*.16,M[1]],B],INKC,4.5)});
+  [-1,1].forEach(sd=>{const A=S([sd*.17*u,.62*u,0],a1,tx,ty),B=S([sd*.15*u,1.05*u,0],a1,tx,ty);P.line(A[0],A[1],B[0],B[1],INKC,4.5)})}
+/* eyes */
+function eyeInk(P,cx,cy,w,h,mode){const ctx=P.ctx,lid=[[cx-w*.5,cy+h*.05],[cx-w*.22,cy-h*.42],[cx+w*.12,cy-h*.5],[cx+w*.5,cy-h*.12]];
+  if(mode===2){smooth(P,[[cx-w*.5,cy+h*.1],[cx-w*.15,cy-h*.25],[cx+w*.2,cy-h*.25],[cx+w*.5,cy+h*.05]],INKC,7);P.line(cx+w*.5,cy+h*.05,cx+w*.6,cy-h*.12,INKC,5);return}
+  ctx.save();ctx.beginPath();ctx.moveTo(lid[0][0],lid[0][1]);ctx.bezierCurveTo(lid[1][0],lid[1][1],lid[2][0],lid[2][1],lid[3][0],lid[3][1]);ctx.lineTo(cx+w*.6,cy+h);ctx.lineTo(cx-w*.6,cy+h);ctx.closePath();ctx.clip();
+  const iy=cy+(mode===-1?-h*.18:h*.04),irx=w*.2,iry=h*.5;P.ell(cx,iy,irx,iry,0,INKC,4.5);ctx.beginPath();ctx.ellipse(cx,iy,irx*.45,iry*.5,0,0,Math.PI*2);ctx.fillStyle=INKC;ctx.fill();
+  P.line(cx-irx,iy-iry*.55,cx+irx,iy-iry*.55,INKC,iry*.35);P.dot(cx+irx*.35,iy-iry*.2,w*.035,"#fff");P.dot(cx-irx*.35,iy+iry*.45,w*.02,"#fff");ctx.restore();
+  ctx.beginPath();ctx.moveTo(lid[0][0],lid[0][1]);ctx.bezierCurveTo(lid[1][0],lid[1][1],lid[2][0],lid[2][1],lid[3][0],lid[3][1]);P.s(INKC,7);ctx.stroke();P.line(lid[3][0],lid[3][1],lid[3][0]+w*.08,lid[3][1]-h*.14,INKC,5);
+  smooth(P,[[cx-w*.15,cy+h*.48],[cx+w*.15,cy+h*.5],[cx+w*.4,cy+h*.38]],INKC,3.4)}
+function hairInk(P,cx,cy,r,ang){const R=v=>rot3(v,ang),C=[0,.92,-.38];
+  const clumps=[[-80,-.55,.17],[-55,-.35,.19],[-28,-.05,.21],[0,.05,.2],[25,-.08,.21],[52,-.3,.19],[78,-.5,.17]];
+  clumps.forEach(([az,endY,wd])=>{const a=az*D2R,T=norm([Math.sin(a)*Math.sqrt(1-endY*endY),endY,Math.cos(a)*Math.sqrt(1-endY*endY)]);
+    const sl=t=>{const v=C.map((c,i)=>c*(1-t)+T[i]*t);return norm(v).map(x=>x*1.06)};
+    const L=[],Rr=[];for(let k=0;k<=12;k++){const t=k/12,p=sl(t),q=sl(Math.min(1,t+.02)),d=norm(q.map((x,i)=>x-p[i])),n=norm(p),side=norm(cross(n,d)),wv=wd*Math.sin(Math.PI*Math.min(1,t*1.15))*(1-t*.55);
+      const l=R(p.map((x,i)=>(x+side[i]*wv)*r)),rr=R(p.map((x,i)=>(x-side[i]*wv)*r));L.push([cx+l[0],cy-l[1]]);Rr.push([cx+rr[0],cy-rr[1]])}
+    const mid=R(sl(.5));if(mid[2]<-.05)return;smooth(P,L.concat(Rr.reverse()),INKC,4.2)})}
 const HANDS=["Fist","Open palm","Pointing","Holding a cup","Relaxed, hanging","Grabbing a sleeve","Peace sign","Pinching","Palm up, offering","Back of the hand","Thumbs up","Holding a pen","Hand on hip","Clawed, tense","Your choice"];
 const SWATCH=[["Skin","#F2C9A8"],["Dark hair","#3A2E3F"],["Blonde hair","#E8C877"],["Red jacket","#C8433A"],["Navy uniform","#2F3E66"],["White shirt","#F3F2EE"]];
 const SHEETS=[
@@ -635,13 +696,10 @@ const SHEETS=[
     if(ref){P.fill(c.x,c.y,c.w,c.h,"#F2F8FB");loomis(P,c.cx,cy,r,ang);headInk(P,c.cx,cy,r,ang);P.text(l,c.x+12,c.y+c.h-10,{size:22,weight:650,c:INKC})}
     else{P.rect(c.x,c.y,c.w,c.h,BLH,2,[8,10],12);loomis(P,c.cx,cy,r,ang);P.text("Your turn",c.x+12,c.y+c.h-10,{size:22})}})}},
  {id:"torso",t:"Ribcage and pelvis twists",wk:[2],daily:true,tag:"Week 2",
-  why:"The torso as two boxes that turn against each other, so busts stop looking stiff.",
-  how:"Wrap a ribcage egg around the top box and a pelvis bowl around the bottom one. Connect them with the obliques.",
-  draw(P,rnd){grid(4,2,{gx:40,gy:40}).forEach(c=>{const u=Math.min(c.h/3.5,c.w/2.4),a1=[sym(rnd)*55*D2R,sym(rnd)*18*D2R,sym(rnd)*14*D2R],a2=[a1[0]+sym(rnd)*35*D2R,a1[1]*.5,-a1[2]*.8+sym(rnd)*8*D2R];
-   const tx=c.cx,ty=c.cy-.62*u,px=c.cx+sym(rnd)*.15*u,py=c.cy+.92*u;
-   box3(P,tx,ty,[u,1.15*u,.7*u],a1);box3(P,px,py,[.95*u,.6*u,.65*u],a2);
-   const a=rot3([0,-.575*u,0],a1),b=rot3([0,.3*u,0],a2),n=rot3([0,.575*u,0],a1);
-   P.line(tx+a[0],ty-a[1],px+b[0],py-b[1],BL,3,[12,10]);P.line(tx+n[0],ty-n[1],tx+n[0]*1.2,ty-n[1]-.42*u,BLF,3,[12,10])})}},
+  why:"Two boxes that turn against each other. The shaded row shows the ribcage and pelvis built on them; copy each one below.",
+  how:"Shaded row: finished torsos. Below each, wrap a ribcage egg round the top box, a pelvis bowl round the bottom, then the obliques.",
+  draw(P,rnd){const cs=grid(4,2,{gx:40,gy:30}),poses=[0,1,2,3].map(()=>{const a1=[sym(rnd)*45*D2R,sym(rnd)*15*D2R,sym(rnd)*12*D2R];return[a1,[a1[0]+sym(rnd)*35*D2R,a1[1]*.5,-a1[2]*.8+sym(rnd)*8*D2R],sym(rnd)*.15]});
+   cs.forEach(c=>{const[a1,a2,off]=poses[c.c],u=Math.min(c.h/3.5,c.w/2.5);if(c.r===0){refCell(P,c,"Finished");const g=torsoGuide(P,c,u,a1,a2,off);torsoInk(P,u,a1,a2,g)}else{turnCell(P,c);torsoGuide(P,c,u,a1,a2,off)}})}},
  {id:"proportions",t:"7.5-head figures",wk:[3],tag:"Week 3",
   why:"Anime proportions with every landmark marked, so heads and legs land at the right size.",
   how:"One mannequin per column. Hit each landmark line: chin, shoulders, chest, navel, crotch, knees, feet.",
@@ -654,24 +712,19 @@ const SHEETS=[
   how:"One pose per frame from Line of Action. The line of action first, then the masses. Stop when the timer does.",
   draw(P){const mid=TOP+(BOT-TOP)*.56;[...grid(5,2,{y1:mid,gx:30,gy:30}).map(c=>[c,"30s"]),...grid(5,1,{y0:mid+40,gx:30}).map(c=>[c,"1 min"])].forEach(([c,l],i)=>{P.rect(c.x,c.y,c.w,c.h,BLF,2.8,null,16);P.text(`${i+1} · ${l}`,c.x+18,c.y+40,{size:26})})}},
  {id:"hands",t:"Hands on a box",wk:[4],daily:true,tag:"Week 4",
-  why:"Fifteen palm boxes at random angles, each with a hand pose to build.",
-  how:"The box is the palm. Add the thumb wedge, then the fingers as cylinders along the dashed direction.",
-  draw(P,rnd){grid(5,3,{gx:36,gy:30}).forEach((c,i)=>{P.rect(c.x,c.y,c.w,c.h,BLH,2,null,18);const u=Math.min(c.w,c.h)*.34,ang=[sym(rnd)*70*D2R,sym(rnd)*40*D2R,sym(rnd)*60*D2R],cy=c.cy-16;
-   box3(P,c.cx,cy,[u,u*1.05,u*.34],ang);const t=rot3([0,u*.525,0],ang),t2=rot3([0,u*1.2,0],ang);P.line(c.cx+t[0],cy-t[1],c.cx+t2[0],cy-t2[1],BLF,3,[10,10]);
-   P.text(HANDS[i],c.x+16,c.y+c.h-16,{size:24})})}},
+  why:"Five hand poses built on a palm box: the finished hand on top, the same box underneath for you.",
+  how:"Shaded rows: finished hands. Below each: the box is the palm, add the thumb wedge, then the fingers as cylinders.",
+  draw(P,rnd){const angs=[...Array(10)].map(()=>[sym(rnd)*35*D2R,sym(rnd)*22*D2R,sym(rnd)*70*D2R]);
+   grid(5,4,{gx:30,gy:22}).forEach(c=>{const k=Math.floor(c.r/2)*5+c.c,pose=POSES[c.c],ang=angs[k],u=Math.min(c.w,c.h)*.27,cy=c.cy+u*.25;
+    if(c.r%2===0){refCell(P,c,pose[0]);handRef(P,c.cx,cy,u,ang,pose)}
+    else{turnCell(P,c,"Your turn: "+pose[0].toLowerCase());box3(P,c.cx,cy,[u,u*1.05,u*.34],ang);const t=rot3([0,u*.525,0],ang),t2=rot3([0,u*1.2,0],ang);P.line(c.cx+t[0],cy-t[1],c.cx+t2[0],cy-t2[1],BLF,3,[10,10])}})}},
  {id:"folds",t:"The seven folds",wk:[4],tag:"Week 4",
-  why:"One frame per fold type, each with the pin, tube or edge that causes it.",
-  how:"Draw the fabric around the blue shape in each frame. Tension points first, then the folds between them.",
-  draw(P){const F=[["Pipe","Hangs from one straight edge"],["Zigzag","Bunched along a tube"],["Spiral","Wraps around a tube, like a sleeve"],["Half-lock","Where a tube bends: elbow, knee"],["Diaper","Sags between two pins"],["Drop","Falls from one pin"],["Inert","Lies on the floor"],["Your choice","Any fold from a reference"]];
-   grid(4,2,{gx:40,gy:40}).forEach((c,i)=>{P.rect(c.x,c.y,c.w,c.h,BLH,2,null,18);P.text(F[i][0],c.x+22,c.y+50,{size:34,weight:700,c:INKC});P.text(F[i][1],c.x+22,c.y+88,{size:24});
-    const x=c.cx,y=c.cy+40,w=c.w,h=c.h;
-    if(i===0)P.line(x-w*.32,y-h*.24,x+w*.32,y-h*.24,BL,4);
-    if(i===1)tube(P,x-w*.34,y,x+w*.34,y,h*.13);
-    if(i===2)tube(P,x-w*.24,y+h*.2,x+w*.24,y-h*.18,h*.1);
-    if(i===3){tube(P,x-w*.3,y-h*.15,x,y+h*.12,h*.09);tube(P,x,y+h*.12,x+w*.3,y-h*.12,h*.09)}
-    if(i===4){P.dot(x-w*.3,y-h*.2,11);P.dot(x+w*.3,y-h*.2,11)}
-    if(i===5)P.dot(x,y-h*.24,11);
-    if(i===6)P.line(x-w*.38,y+h*.25,x+w*.38,y+h*.25,BL,3.4)})}},
+  why:"Each fold type drawn over the pin, tube or edge that causes it, with the same shape empty below for you.",
+  how:"Shaded rows: finished folds. Below each, draw the same fold around the blue shape: tension points first, then folds.",
+  draw(P){grid(4,4,{gx:36,gy:22}).forEach(c=>{const i=Math.floor(c.r/2)*4+c.c,ref=c.r%2===0,top=c.y+84,H=c.h-100,y=top+H/2;
+   if(ref)refCell(P,c);else turnCell(P,c);
+   P.text(FOLDS[i][0],c.x+18,c.y+40,{size:30,weight:700,c:INKC});P.text(ref?FOLDS[i][1]:"Your turn",c.x+18,c.y+70,{size:22});
+   foldGuide(P,i,c.cx,y,c.w,H);if(ref)foldInk(P,i,c.cx,y,c.w,H)})}},
  {id:"values",t:"Value scale and forms",wk:[5],tag:"Week 5",
   why:"Learn to see nine steps of gray, then put one light on the five basic forms.",
   how:"Match the nine grays by eye in the dashed boxes. Then shade each form with the light from the arrow. Grayscale only.",
@@ -697,15 +750,16 @@ const SHEETS=[
    SWATCH.forEach(([n,hex],r)=>{const y=y0+r*(rh+gy);P.text(n,MX,y+rh/2+10,{size:28,weight:600,c:INKC});
     cols.forEach((_,i)=>{const x=lx+i*(cw+gx);if(i===0){P.fill(x,y,cw,rh,hex);P.rect(x,y,cw,rh,BLF,2)}else if(i<5)P.rect(x,y,cw,rh,BL,3,[12,10]);else P.ell(x+cw/2,y+rh/2,rh*.42,rh*.42)})})}},
  {id:"eyes",t:"Eyes and hair clumps",wk:[7],tag:"Week 7",
-  why:"Eye boxes at six angles, and four heads with the hairline placed.",
-  how:"Eyes: iris gradient, dark top band, two highlights. Hair: 5–7 big clumps first, strands last.",
-  draw(P){const E=[["Front, left eye",1,0],["Front, right eye",1,0],["3/4, near eye",1,0],["3/4, far eye",.62,0],["Looking up",1,-1],["Smiling, closed",1,2]];
-   grid(6,1,{y1:TOP+520,gx:30}).forEach((c,i)=>{const[l,f,mode]=E[i];P.rect(c.x,c.y,c.w,c.h,BLH,2,null,16);const w=c.w*.62*f,h=c.w*.62*.42,y=c.cy-10;
+  why:"Finished anime eyes at six angles and hair built from big clumps, each with an empty version underneath to copy.",
+  how:"Shaded rows are finished. Copy each one below. Eyes: lid line, iris, dark top band, two highlights. Hair: 7 big clumps.",
+  draw(P){const E=[["Front, left eye",1,0,1],["Front, right eye",1,0,-1],["3/4, near eye",1,0,1],["3/4, far eye",.62,0,1],["Looking up",1,-1,1],["Smiling, closed",1,2,1]];
+   grid(6,2,{y1:TOP+560,gx:28,gy:18}).forEach(c=>{const[l,f,mode,flip]=E[c.c],w=c.w*.62*f,h=c.w*.62*.42,y=c.cy-12;
+    if(c.r===0)refCell(P,c,l);else turnCell(P,c);
     P.line(c.x+20,y,c.x+c.w-20,y,BLH,2,[10,10]);P.rect(c.cx-w/2,y-h/2,w,h,BLF,2.6);P.line(c.cx,y-h/2-20,c.cx,y+h/2+20,BLH,2,[8,10]);
-    if(mode===-1)P.ell(c.cx,y-h*.18,h*.36,h*.36,0,BL,2.6,[10,8]);if(mode===2)P.ell(c.cx,y+h*.1,w*.42,h*.3,0,BL,2.6,[10,8],Math.PI,Math.PI*2);
-    P.text(l,c.x+16,c.y+c.h-16,{size:24})});
-   P.text("Hair: the dashed line is the hairline",MX,TOP+600,{size:26,weight:600,c:INKC});
-   const A=[[30,0],[-40,-10],[20,18],[-15,-5]];grid(4,1,{y0:TOP+640,gx:40}).forEach((c,i)=>{const r=Math.min(c.w*.3,c.h*.3);loomis(P,c.cx,c.cy-r*.25,r,[A[i][0]*D2R,A[i][1]*D2R,0],{hair:true})})}},
+    if(c.r===0){const ctx=P.ctx;ctx.save();ctx.translate(c.cx,0);ctx.scale(flip,1);eyeInk(P,0,y,w,h,mode);ctx.restore()}});
+   const A=[[30,0],[-40,-10],[20,18],[-15,-5]];
+   grid(4,2,{y0:TOP+600,gx:36,gy:18}).forEach(c=>{const[y,p]=A[c.c],r=Math.min(c.w*.26,c.h*.3),cy=c.cy-r*.1,ang=[y*D2R,p*D2R,0];
+    if(c.r===0){refCell(P,c,"Hair in 7 clumps");loomis(P,c.cx,cy,r,ang,{hair:true,chin:false});hairInk(P,c.cx,cy,r,ang)}else{turnCell(P,c);loomis(P,c.cx,cy,r,ang,{hair:true,chin:false})}})}},
  {id:"perspective",t:"Boxes in perspective",wk:[9],daily:true,tag:"Week 9",
   why:"1-point and 2-point grids with the starting faces and edges placed for you.",
   how:"Build a box from every blue face and edge, using the lines from the vanishing points. Then turn two into a seat and steps.",
