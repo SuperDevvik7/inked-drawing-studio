@@ -134,7 +134,7 @@ p{margin:0}
 /* forms */
 .form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 14px;background:var(--paper-raise);border:1.5px solid var(--ink);border-radius:10px;padding:20px}
 .form .full{grid-column:1/-1}.form .half{grid-column:span 2}
-label.f{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;color:var(--ink-2)}
+label.f,div.f{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;color:var(--ink-2)}
 input[type=date],input[type=number],input[type=text],input[type=search],select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--paper);border:1.5px solid var(--control);border-radius:6px;padding:10px 12px;min-height:46px;width:100%;appearance:none;-webkit-appearance:none}
 select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2316181C' stroke-width='1.6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:34px}
 textarea{min-height:76px;resize:vertical;line-height:1.45}
@@ -154,6 +154,58 @@ input:focus,select:focus,textarea:focus{outline:2px dashed var(--blue-ink);outli
 .photo-pick .prev{width:54px;height:54px;border-radius:6px;object-fit:cover;border:1.5px solid var(--ink)}
 .form-foot{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .status{font-size:15px;color:var(--blue-ink);font-weight:600;min-height:1.4em}
+
+
+/* today's goals */
+.dayline{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px;color:var(--ink-2);margin:-8px 0 10px}
+.dayline b{color:var(--ink);font-weight:700}
+.goals{list-style:none;margin:0;padding:0}
+.goals>li{border-bottom:0}
+.goal .txt{padding-bottom:14px}
+.goal .gt{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.goal .gt b{font-size:18px;font-weight:700;letter-spacing:-.01em;line-height:1.3}
+.goal .gm{font-size:15px;font-weight:650;color:var(--ink-3);white-space:nowrap}
+.goal input:checked ~ .txt .gm{color:var(--ink-2)}
+.goal .gd{display:block;font-size:15px;font-weight:400;color:var(--ink-2);margin-top:3px;line-height:1.45;max-width:62ch}
+.goal-go{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 12px 44px}
+.goal-go .chip{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:14px;font-weight:600;min-height:36px;cursor:pointer}
+.goal-go .chip .i{width:16px;height:16px}
+.today-log{margin:10px 0 0;padding:12px 14px;border:1.5px solid var(--ink);border-radius:6px;background:var(--paper-raise);font-size:15px;color:var(--ink-2)}
+.today-log b{color:var(--ink)}
+/* log form, expanded */
+.form fieldset{border:0;margin:0;padding:0;min-width:0}
+.form legend{font-size:14px;font-weight:600;color:var(--ink-2);padding:0;margin-bottom:6px}
+.form .hint{font-weight:400;color:var(--ink-3)}
+.form .seg button{min-height:44px}
+.form-h{grid-column:1/-1;font-size:18px;font-weight:750;letter-spacing:-.02em;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.shots{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.shot{position:relative;width:68px;height:68px}
+.shot img{width:100%;height:100%;object-fit:cover;border-radius:6px;border:1.5px solid var(--ink);display:block}
+.shot .rm{position:absolute;top:-9px;right:-9px;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--ink);background:var(--paper-raise);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
+.shot .rm .i{width:14px;height:14px}
+.shot .rm:hover{background:var(--red-wash);color:var(--red-ink);border-color:var(--red-ink)}
+.more{grid-column:1/-1;border-top:1px dashed var(--blue);padding-top:12px}
+.more summary{cursor:pointer;font-size:15px;font-weight:650;color:var(--blue-ink);list-style:none;display:inline-flex;align-items:center;gap:6px;min-height:36px}
+.more summary::-webkit-details-marker{display:none}
+.more summary .i{width:16px;height:16px;transition:transform .3s var(--ease)}
+.more[open] summary .i{transform:rotate(90deg)}
+.more .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:10px}
+.more .grid2 .full{grid-column:1/-1}
+/* log entries */
+.entries{list-style:none;margin:0;padding:0;border-top:1.5px solid var(--ink)}
+.entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:18px 0 20px;border-bottom:1px dashed var(--blue)}
+.entry h3{font-size:19px;font-weight:750;letter-spacing:-.02em;line-height:1.3}
+.e-meta{font-size:14.5px;color:var(--ink-2);display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:2px}
+.e-meta b{color:var(--ink);font-weight:700}
+.e-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.e-act{display:flex;gap:2px;align-self:start;grid-row:1/3;grid-column:2}
+.e-notes{grid-column:1/-1;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 16px;margin:10px 0 0;max-width:72ch}
+.e-notes dt{font-size:13.5px;font-weight:650;color:var(--ink-2);padding-top:3px}
+.e-notes dd{margin:0;font-family:var(--hand);font-size:18px;line-height:1.3;color:var(--ink)}
+.e-shots{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.e-shots button{padding:0;border:0;background:none;cursor:zoom-in;border-radius:4px}
+.e-shots img{width:76px;height:76px;object-fit:cover;border-radius:4px;border:1.5px solid var(--ink);display:block;background:var(--wash)}
+.btn.armed{color:var(--red-ink);background:var(--red-wash);border-color:var(--red-ink)}
 
 /* guides list */
 .links{list-style:none;margin:0;padding:0;border-top:1.5px solid var(--ink)}
@@ -320,6 +372,10 @@ dialog img{background:#fff}
   .strip{display:grid;grid-template-columns:1fr 1fr}.blk{min-width:0}
   .form{grid-template-columns:1fr 1fr}
   .form .half{grid-column:1/-1}
+  .more .grid2{grid-template-columns:1fr}
+  .e-notes{grid-template-columns:1fr;gap:2px}
+  .e-notes dd{margin-bottom:6px}
+  .goal-go{margin-left:40px}
   .rules,.settings{grid-template-columns:1fr}
   .wkcard{grid-template-columns:1fr;gap:8px}
   .wkcard .n b{display:inline;font-size:32px;margin:0 8px 0 6px}
@@ -485,13 +541,19 @@ const R=[
  ["artcrit","community","r/ArtCrit","Reddit","https://www.reddit.com/r/ArtCrit/","Detailed critique on finished pieces.","Weeks 8, 12"]
 ].map(([id,cat,t,src,url,why,wk])=>({id,cat,t,src,url,why,wk}));
 const RES=Object.fromEntries(R.map(r=>[r.id,r]));
-const FOCUS=["Warm-up","Study","Apply","Master study","Mini-illustration","Checkpoint piece","Free drawing"];
+const PARTS=["Warm-up","Study","Apply","Master study","Mini-illustration","Checkpoint piece","Free drawing"];
+const FEELS=[["rough","Rough"],["okay","Okay"],["good","Good"]];
+const MAXSHOTS=6;
 const TAGS=[["","No tag"],["baseline","Baseline (day 1)"],["checkpoint","Checkpoint"],["final","Final piece"]];
 const TARGET_H=299;
 
 /* ---------- storage ---------- */
 const KEY="inked-v1";
 let S=load();
+/* one-time restart requested on 11 Dec 2026: day 1 becomes the day this version is first opened; the log is kept */
+const RESTART="restart-2026-12-11";
+if(S.restart!==RESTART){if(S.start){const n=new Date();S.start=n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0")+"-"+String(n.getDate()).padStart(2,"0");S.done={};S.days={}}S.restart=RESTART;S.days=S.days||{};(S.sessions||[]).forEach(x=>{const d=Math.round((new Date(x.date.replace(/-/g,"/"))-new Date(S.start.replace(/-/g,"/")))/864e5);x.week=d<0?1:Math.min(13,Math.floor(d/7)+1)});save()}
+S.days=S.days||{};
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1)return s}catch(e){}return{v:1,start:null,done:{},sessions:[]}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){say("Couldn't save: this browser's storage is full or blocked.")}}
 const DB={db:null,
@@ -535,6 +597,32 @@ const hours=n=>(Math.round(n*100)/100).toString();
 function say(msg){const el=$("#status");if(el){el.textContent=msg;clearTimeout(say.t);say.t=setTimeout(()=>{if(el.textContent===msg)el.textContent=""},5000)}}
 function weekTasks(n){return WEEKS[n-1].tasks.map((t,i)=>({id:`w${n}-${i}`,g:t[0],t:t[1],d:t[2]}))}
 function weekDone(n){const ts=weekTasks(n);return[ts.filter(t=>S.done[t.id]).length,ts.length]}
+const shotsOf=x=>x.photos||(x.photo?[x.photo]:[]);
+const partsOf=x=>x.parts||(x.focus?[x.focus]:[]);
+const SHEET_RX={lines:/tapered/i,ellipses:/ellipse/i,heads:/loomis|head/i,torso:/ribcage|pelvis|torso/i,proportions:/proportion|heads tall/i,gesture:/gesture|line of action/i,hands:/hand/i,folds:/fold|cloth/i,values:/value|sphere|grayscale/i,celshade:/cel|two-tone|rim light/i,colour:/colou?r|hue/i,eyes:/eye|hair/i,perspective:/perspective|boxes/i,thumbs:/thumbnail/i};
+function sheetFor(n,t){if(!t)return null;const txt=t.t+" "+(t.d||"");return weekSheets(n).filter(x=>SHEET_RX[x.id]&&SHEET_RX[x.id].test(txt))}
+function nextTask(n,g){const ts=weekTasks(n).filter(t=>t.g===g),open=ts.filter(t=>!S.done[t.id]);return open.find(t=>sheetFor(n,t).length)||open[0]||ts[0]}
+const dur=m=>m<60?m+" min":m%60?Math.floor(m/60)+" h "+m%60+" min":m/60+" h";
+const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
+function goalsFor(date){
+  const n=weekOf(date),w=WEEKS[n-1],wd=parse(date).getDay(),pd=planDay(date),k=Math.abs(pd);
+  const warmS=SHEETS.filter(x=>x.warm),ws=warmS[k%warmS.length];
+  const go=sh=>(Array.isArray(sh)?sh:sh?[sh]:[]).map(x=>({href:"#sheets/"+x.id,label:x.t+" sheet"}));
+  const wk=weekTasks(n).filter(t=>t.g==="weekend"),sat=wk.find(t=>/^Saturday/i.test(t.t)),sun=wk.find(t=>/^Sunday/i.test(t.t)),chk=weekTasks(n).find(t=>t.g==="checkpoint");
+  const review={k:"review",m:10,t:"Log it",d:"Log what you drew, with a photo and the biggest gap you noticed.",jump:true};
+  const warm={k:"warm",part:"Warm-up",m:20,t:"Warm-up",d:`A ${ws.t} sheet, then 10 gestures at 30 seconds each.`,go:go(ws)};
+  if(pd===0)return[warm,
+    {k:"baseline",m:120,t:"Your baseline drawing",d:"An original half-body character from your head, no reference, about 2 hours. Don't polish it: it's what you'll compare against in weeks 6 and 12."},
+    (()=>{const st=nextTask(n,"study");return{k:"study",part:"Study",m:30,t:st?st.t:"Start this week's study",d:st?st.d:w.study,go:go(sheetFor(n,st))}})(),
+    {...review,d:"Log the session with the baseline drawing attached. The Baseline tag is already picked for you."}];
+  if(wd===6)return[{k:"master",part:"Master study",m:230,t:sat?cap(sat.t.replace(/^Saturday:\s*/i,"")):"Master study of one pro piece",d:sat?`${sat.d}. Copy it in layers: lines, flats, shadow, light.`:"Copy one pro piece in layers: lines, flats, shadow, light. Side-by-side copying is allowed today."},review];
+  if(wd===0){const big=chk&&[4,8,12].includes(n)?chk:sun;return[{k:"mini",part:big===chk?"Checkpoint piece":"Mini-illustration",m:200,t:big?cap(big.t.replace(/^Sunday:\s*/i,"")):"A small finished piece using this week's topic",d:big?big.d:w.apply},
+    {k:"weekly",m:30,t:"Weekly review",d:"Put today's piece next to your day-1 drawing. Tick off this week's tasks below, post the piece to r/learnart, and export a backup."},review]}
+  const st=nextTask(n,"study"),ap=nextTask(n,"apply")||chk;
+  return[warm,{k:"study",part:"Study",m:70,t:st?st.t:"Study this week's topic",d:st?st.d:w.study,go:go(sheetFor(n,st))},{k:"apply",part:"Apply",m:80,t:ap?ap.t:"Apply it in one drawing",d:ap?ap.d:w.apply,go:go(sheetFor(n,ap))},review];
+}
+function goalDone(date,g){const m=S.days[date]||{};if(g.k in m)return m[g.k];const ss=S.sessions.filter(x=>x.date===date);
+  if(g.k==="review")return ss.length>0;if(g.k==="baseline")return ss.some(x=>x.tag==="baseline");return!!g.part&&ss.some(x=>partsOf(x).includes(g.part))}
 function totals(){const h=S.sessions.reduce((a,s)=>a+(+s.hours||0),0);return{h,n:S.sessions.length}}
 function streak(){const days=new Set(S.sessions.map(s=>s.date));let d=new Date();if(!days.has(iso(d)))d.setDate(d.getDate()-1);let n=0;while(days.has(iso(d))){n++;d.setDate(d.getDate()-1)}return n}
 function sessionFor(date){const wd=parse(date).getDay();
@@ -847,38 +935,86 @@ function renderRail(view){
 }
 
 /* ---------- log form ---------- */
+let editId=null,pending=[],keep=[];
 function logForm(){
-  const d=today(),wd=parse(d).getDay();
+  const d=today(),wd=parse(d).getDay(),e=editId?S.sessions.find(x=>x.id===editId):null,pd=planDay(d);
+  const parts=e?partsOf(e):pd===0?["Warm-up","Study"]:wd===6?["Master study"]:wd===0?["Mini-illustration"]:["Warm-up","Study","Apply"];
+  const tag=e?e.tag||"":pd===0&&!S.sessions.some(x=>x.tag==="baseline")?"baseline":"";
+  const sheetOpts=[...weekSheets(weekOf(d)),...SHEETS.filter(x=>x.warm)].filter((x,i,a)=>a.indexOf(x)===i);
+  const v=k=>esc(e?e[k]||"":"");
   return `<form class="form" id="logform" novalidate>
-   <label class="f">Date<input type="date" name="date" value="${d}" max="${d}" required></label>
-   <label class="f">Hours<input type="number" name="hours" value="${wd===0||wd===6?4:3}" min="0.25" max="16" step="0.25" inputmode="decimal" required></label>
-   <label class="f half">What did you work on?<select name="focus">${FOCUS.map((f,i)=>`<option${i===2?" selected":""}>${f}</option>`).join("")}</select></label>
-   <label class="f full">Biggest gap today<textarea name="note" rows="2" placeholder="e.g. Neck still a tube, trapezius missing again"></textarea></label>
-   <div class="f half"><span>Drawing (optional)</span><div class="photo-pick"><label class="btn" for="photo">${icon("i-cam")}<span id="photo-lbl">Add drawing</span></label><input class="sr" id="photo" name="photo" type="file" accept="image/*"><span id="photo-prev"></span></div></div>
-   <label class="f half">Tag<select name="tag">${TAGS.map(([v,l])=>`<option value="${v}">${l}</option>`).join("")}</select></label>
-   <div class="full form-foot"><button class="btn primary" type="submit">Log session</button><p class="status" id="status" role="status" aria-live="polite"></p></div>
+   ${e?`<p class="form-h">Editing the ${esc(fmt(e.date,{weekday:"long",day:"numeric",month:"short"}))} session <button class="btn quiet" type="button" id="cancel-edit">Cancel</button></p>`:""}
+   <label class="f">Date<input type="date" name="date" value="${e?e.date:d}" max="${d}" required></label>
+   <label class="f">Hours<input type="number" name="hours" value="${e?e.hours:wd===0||wd===6?4:3}" min="0.25" max="16" step="0.25" inputmode="decimal" required></label>
+   <fieldset class="half"><legend>How did it go?</legend><div class="seg" role="group" aria-label="How did it go?">${FEELS.map(([k,l])=>`<button type="button" data-feel="${k}" aria-pressed="${!!e&&e.feel===k}">${l}</button>`).join("")}</div></fieldset>
+   <fieldset class="full"><legend>What did you do? <span class="hint">Pick all that apply</span></legend><div class="seg" role="group" aria-label="What did you do?">${PARTS.map(x=>`<button type="button" data-part="${esc(x)}" aria-pressed="${parts.includes(x)}">${x}</button>`).join("")}</div></fieldset>
+   <label class="f full">What did you draw?<input type="text" name="title" value="${v("title")}" maxlength="120" placeholder="e.g. 30 Loomis heads, a 3/4 bust of my character"></label>
+   <div class="f full"><span>Drawings <span class="hint">up to ${MAXSHOTS}</span></span><div class="shots" id="shots"></div></div>
+   <label class="f half">What went well<textarea name="good" rows="2" placeholder="e.g. The jaw finally sits right in 3/4 views">${v("good")}</textarea></label>
+   <label class="f half">Biggest gap<textarea name="note" rows="2" placeholder="e.g. Neck still a tube, trapezius missing again">${v("note")}</textarea></label>
+   <label class="f full">Next time I'll<input type="text" name="next" value="${v("next")}" maxlength="160" placeholder="e.g. Draw the neck as a cylinder before the head"></label>
+   <details class="more"${e&&(e.ref||(e.sheets||[]).length||e.tag)||tag?" open":""}><summary>${icon("i-chev")}Tag, sheets and reference</summary><div class="grid2">
+    <label class="f">Tag<select name="tag">${TAGS.map(([k,l])=>`<option value="${k}"${k===tag?" selected":""}>${l}</option>`).join("")}</select></label>
+    <label class="f">Reference used<input type="text" name="ref" value="${v("ref")}" maxlength="300" placeholder="Artist, link or photo name"></label>
+    <fieldset class="full"><legend>Practice sheets used</legend><div class="seg" role="group" aria-label="Practice sheets used">${sheetOpts.map(x=>`<button type="button" data-sheetused="${x.id}" aria-pressed="${!!e&&(e.sheets||[]).includes(x.id)}">${esc(x.t)}</button>`).join("")}</div></fieldset>
+   </div></details>
+   <div class="full form-foot"><button class="btn primary" type="submit">${e?"Save changes":"Log session"}</button><p class="status" id="status" role="status" aria-live="polite"></p></div>
   </form>`;
+}
+async function drawShots(){
+  const box=$("#shots");if(!box)return;
+  const items=[...keep.map(id=>({id})),...pending.map((f,i)=>({f,i}))];
+  box.innerHTML=items.map((it,n)=>`<div class="shot"><img alt="Drawing ${n+1}" ${it.id?`data-photo="${it.id}"`:`src="${it.f.url}"`}><button type="button" class="rm" ${it.id?`data-keep="${it.id}"`:`data-pend="${it.i}"`} aria-label="Remove drawing ${n+1}">${icon("i-x")}</button></div>`).join("")+
+   (items.length<MAXSHOTS?`<label class="btn" for="photo">${icon("i-cam")}<span>${items.length?"Add another":"Add drawings"}</span></label><input class="sr" id="photo" type="file" accept="image/*" multiple>`:"");
+  box.querySelectorAll("img[data-photo]").forEach(async im=>{const u=await photoURL(im.dataset.photo);if(u)im.src=u});
+  const inp=$("#photo");if(inp)inp.addEventListener("change",()=>{[...inp.files].slice(0,MAXSHOTS-keep.length-pending.length).forEach(f=>pending.push({file:f,url:URL.createObjectURL(f)}));drawShots()});
 }
 function bindLogForm(after){
   const f=$("#logform");if(!f)return;
-  const inp=$("#photo");
-  inp.addEventListener("change",()=>{const file=inp.files[0];const p=$("#photo-prev");if(file){p.innerHTML=`<img class="prev" alt="Selected drawing" src="${URL.createObjectURL(file)}">`;$("#photo-lbl").textContent="Change drawing"}else{p.innerHTML="";$("#photo-lbl").textContent="Add drawing"}});
-  f.addEventListener("submit",async e=>{
-    e.preventDefault();
+  const e=editId?S.sessions.find(x=>x.id===editId):null;
+  pending.forEach(x=>URL.revokeObjectURL(x.url));pending=[];keep=e?[...shotsOf(e)]:[];drawShots();
+  f.addEventListener("click",ev=>{
+    const b=ev.target.closest("button");if(!b)return;
+    if(b.dataset.feel){const on=b.getAttribute("aria-pressed")!=="true";f.querySelectorAll("[data-feel]").forEach(x=>x.setAttribute("aria-pressed",x===b&&on))}
+    else if(b.dataset.part||b.dataset.sheetused)b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true");
+    else if(b.dataset.keep){keep=keep.filter(x=>x!==b.dataset.keep);drawShots()}
+    else if(b.dataset.pend){const[x]=pending.splice(+b.dataset.pend,1);if(x)URL.revokeObjectURL(x.url);drawShots()}
+    else if(b.id==="cancel-edit"){editId=null;after&&after()}
+  });
+  f.addEventListener("submit",async ev=>{
+    ev.preventDefault();
     const fd=new FormData(f);const date=fd.get("date");const h=parseFloat(fd.get("hours"));
+    const on=sel=>[...f.querySelectorAll(sel)].filter(x=>x.getAttribute("aria-pressed")==="true");
+    const parts=on("[data-part]").map(x=>x.dataset.part);
     if(!date){say("Pick a date for this session.");return}
     if(!(h>0)){say("Enter how many hours you drew, for example 3.");return}
+    if(!parts.length){say("Pick at least one thing you did, like Study.");return}
     const btn=f.querySelector("button[type=submit]");btn.disabled=true;
-    const id="s"+Date.now().toString(36);let photo=null;
-    const file=inp.files[0];
-    if(file){try{const b=await compress(file);await DB.put(id,b);photo=id}catch(err){say("The drawing couldn't be saved, but the session will be. Try a smaller image.")}}
-    S.sessions.push({id,date,hours:h,focus:fd.get("focus"),note:String(fd.get("note")||"").trim(),tag:fd.get("tag")||"",photo,week:weekOf(date)});
+    const id=e?e.id:"s"+Date.now().toString(36);const photos=[...keep];let failed=0;
+    for(const p of pending){const pid=id+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);try{const b=await compress(p.file);await DB.put(pid,b);photos.push(pid)}catch(err){failed++}}
+    if(e)shotsOf(e).filter(x=>!photos.includes(x)).forEach(x=>{DB.del(x).catch(()=>{});urlCache.delete(x)});
+    const rec={id,date,hours:h,parts,focus:parts.join(", "),title:String(fd.get("title")||"").trim(),good:String(fd.get("good")||"").trim(),note:String(fd.get("note")||"").trim(),next:String(fd.get("next")||"").trim(),
+      feel:(on("[data-feel]")[0]||{}).dataset?.feel||"",ref:String(fd.get("ref")||"").trim(),sheets:on("[data-sheetused]").map(x=>x.dataset.sheetused),tag:fd.get("tag")||"",photos,photo:photos[0]||null,week:weekOf(date)};
+    if(e)S.sessions[S.sessions.indexOf(e)]=rec;else S.sessions.push(rec);
     S.sessions.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);save();
-    btn.disabled=false;
+    pending.forEach(x=>URL.revokeObjectURL(x.url));pending=[];
+    const was=!!e;editId=null;btn.disabled=false;
     after&&after();
-    say(`Logged ${hours(h)} h on ${fmt(date)}.`);
+    say(failed?`Saved, but ${failed} drawing${failed>1?"s":""} couldn't be stored. Try a smaller image.`:was?`Saved changes to the ${fmt(date)} session.`:`Logged ${hours(h)} h on ${fmt(date)}.`);
   });
 }
+function entryHTML(x){
+  const sh=shotsOf(x),tg=x.tag?TAGS.find(t=>t[0]===x.tag):null,fl=FEELS.find(t=>t[0]===x.feel);
+  const sheets=(x.sheets||[]).map(id=>SHEETS.find(q=>q.id===id)).filter(Boolean);
+  const notes=[["Went well",x.good],["Biggest gap",x.note],["Next time",x.next],["Reference",x.ref]].filter(n=>n[1]);
+  return `<li class="entry" id="e-${x.id}"><div><h3>${esc(x.title||partsOf(x).join(", ")||"Session")}</h3>
+    <p class="e-meta num"><span>${fmt(x.date,{weekday:"short",day:"numeric",month:"short"})}</span><span>Week ${x.week}</span><span><b>${hours(x.hours)}</b> h</span>${fl?`<span>Felt ${fl[1].toLowerCase()}</span>`:""}</p></div>
+   <div class="e-act"><button class="btn quiet" type="button" data-edit="${x.id}">Edit</button><button class="btn quiet danger" type="button" data-del="${x.id}" aria-label="Delete session from ${esc(fmt(x.date))}">${icon("i-x")}</button></div>
+   <div class="e-tags">${partsOf(x).map(p=>`<span class="pill">${esc(p)}</span>`).join("")}${tg?`<span class="pill${x.tag!=="baseline"?" red":""}">${esc(tg[1].split(" (")[0])}</span>`:""}${sheets.map(q=>`<a class="chip sheet-chip" href="#sheets/${q.id}">${icon("i-sheet")}${esc(q.t)}</a>`).join("")}</div>
+   ${notes.length?`<dl class="e-notes">${notes.map(([k,t])=>`<dt>${k}</dt><dd>${esc(t)}</dd>`).join("")}</dl>`:""}
+   ${sh.length?`<div class="e-shots">${sh.map((p,i)=>`<button type="button" data-view="${x.id}:${i}" aria-label="Open drawing ${i+1} from ${esc(fmt(x.date))}"><img data-photo="${p}" alt=""></button>`).join("")}</div>`:""}</li>`;
+}
+function fillPhotos(){document.querySelectorAll("main img[data-photo]").forEach(async im=>{if(im.src)return;const u=await photoURL(im.dataset.photo);if(u)im.src=u})}
 
 /* ---------- views ---------- */
 function setupBlock(){
@@ -899,26 +1035,35 @@ function taskList(n,{missed=false}={}){
 function checkBlock(w){if(!w.check)return"";return `<div class="check"><h3>${icon("i-flag")}Checkpoint: what passing looks like</h3><ul>${w.check.map(c=>`<li>${esc(c)}</li>`).join("")}</ul></div>`}
 function guideList(ids){return `<ul class="links">${ids.map(id=>RES[id]).filter(Boolean).map(r=>`<li><a href="${r.url}" target="_blank" rel="noopener noreferrer"><span class="t">${esc(r.t)} ${icon("i-ext")}</span><span class="w">${esc(r.src)}</span><span class="d">${esc(r.why)}</span></a></li>`).join("")}</ul>`}
 
+function goalsHTML(date){
+  const gs=goalsFor(date);
+  return `<ol class="goals tasks">${gs.map(g=>{const on=goalDone(date,g);return `<li><label class="task goal"><input class="sr" type="checkbox" data-goal="${g.k}"${on?" checked":""}><svg class="box" viewBox="0 0 26 26" aria-hidden="true"><rect x="1.5" y="1.5" width="23" height="23" rx="4"/><path d="M7 13.5l4 4 8-9"/></svg><span class="txt"><span class="gt"><b>${esc(g.t)}</b><span class="gm num">${dur(g.m)}</span></span><span class="gd">${esc(g.d)}</span><span class="line"></span><svg class="ink" viewBox="0 0 100 7" preserveAspectRatio="none" aria-hidden="true"><path d="M0 3.9C14 3.1 32 2.2 52 2.3S86 2.9 100 3.4L100 3.9C86 4.6 70 5.3 50 5.2S14 4.6 0 4.1Z"/></svg></span></label>
+    ${(g.go||[]).length||g.jump?`<div class="goal-go">${(g.go||[]).map(l=>`<a class="chip sheet-chip" href="${l.href}">${icon("i-sheet")}${esc(l.label)}</a>`).join("")}${g.jump?`<button class="chip" type="button" data-jump="log-h">${icon("i-chev")}Log it below</button>`:""}</div>`:""}</li>`}).join("")}</ol>`;
+}
+function dayCount(date){const gs=goalsFor(date);return[gs.filter(g=>goalDone(date,g)).length,gs.length,gs.reduce((a,g)=>a+g.m,0)]}
 function renderToday(){
   const main=$("#main");
   if(!S.start){main.innerHTML=`<div class="head">${construct}<h1>Your 13 weeks start here</h1><p class="lede">Construction first, then light and colour, then full illustrations. Each week inks itself in as you tick off its tasks.</p></div>${setupBlock()}`;bindStart();$("#margin").innerHTML=marginHTML();fillMargin();return}
   const n=curWeek(),w=WEEKS[n-1],t=today(),pd=planDay(t);
-  const pre=pd<0?`Starts in ${-pd} day${pd===-1?"":"s"}`:`Day ${Math.min(pd+1,91)} of 91`;
-  const ses=sessionFor(t),mins=ses.reduce((a,b)=>a+b.m,0);
+  const[gd,gt,gm]=dayCount(t),todayS=S.sessions.filter(x=>x.date===t),th=todayS.reduce((a,x)=>a+(+x.hours||0),0);
   const[dn,tn]=weekDone(n);
-  main.innerHTML=`<div class="head">${construct}<h1>Week ${n}: ${esc(w.title)}</h1>
-     <p class="meta"><span><span class="dot" aria-hidden="true"></span><b>${PHASES[w.p].name}</b></span><span class="num">${pre}</span><span>${dayName(t)}</span><span class="num" id="inked-count">${dn} of ${tn} tasks inked</span></p></div>
-   <h2>Today's session <span class="muted num" style="font-weight:500;font-size:16px">${Math.round(mins/6)/10} h</span></h2>
-   <div class="strip">${ses.map(s=>`<div class="blk" style="--m:${s.m}"><b>${s.b}</b><div class="min num">${s.m}<small>min</small></div><p>${s.d}</p></div>`).join("")}</div>
-   <h2>This week</h2>
+  const title=pd<0?`Starts in ${-pd} day${pd===-1?"":"s"}`:pd>=91?`Day ${pd+1}: extra time`:`Day ${pd+1}: ${dayName(t)}`;
+  main.innerHTML=`<div class="head">${construct}<h1>${title}</h1>
+     <p class="meta"><span><span class="dot" aria-hidden="true"></span><b>Week ${n} of 13</b></span><a href="#roadmap/w${n}">${esc(w.title)}</a><span>${PHASES[w.p].name}</span>${pd>=0&&pd<91?`<span class="num">${90-pd} days to go</span>`:""}</p></div>
+   <h2>Today's goals</h2>
+   <p class="dayline num"><span><b id="goal-count">${gd} of ${gt}</b> done</span><span><b>${hours(th)}</b> of ${hours(gm/60)} h logged today</span></p>
+   ${goalsHTML(t)}
+   ${todayS.length?`<p class="today-log">Logged today: ${todayS.map(x=>`<b>${esc(x.title||partsOf(x).join(", "))}</b> (${hours(x.hours)} h)`).join(", ")}. <a href="#log">See or edit in the Log</a></p>`:""}
+   <h2 id="log-h">Log today's work</h2>
+   ${logForm()}
+   <h2>This week: ${esc(w.title)}</h2>
    <p class="lede" style="margin:-6px 0 14px"><b style="color:var(--ink)">Study:</b> ${esc(w.study)}</p>
+   <p class="dayline num"><span><b id="inked-count">${dn} of ${tn}</b> tasks inked</span></p>
    ${taskList(n)}
    ${checkBlock(w)}
    <h2>Practice sheets</h2>
-   ${(()=>{const ws=weekSheets(n);return ws.length?sheetGrid(ws,true):`<p class="lede" style="margin:-6px 0 14px">No new sheet this week. Keep the warm-ups going.</p>${sheetGrid(SHEETS.filter(s=>s.warm))}`})()}
+   ${(()=>{const ws=weekSheets(n);return ws.length?sheetGrid(ws,true):`<p class="lede" style="margin:-6px 0 14px">No new sheet this week. Keep the warm-ups going.</p>${sheetGrid(SHEETS.filter(x=>x.warm))}`})()}
    <p style="margin-top:14px"><a href="#sheets">All practice sheets</a></p>
-   <h2 id="log-h">Log a session</h2>
-   ${logForm()}
    <h2>Guides for week ${n}</h2>
    ${guideList(w.guides)}
    <p style="margin-top:14px"><a href="#library">All guides in the Library</a></p>`;
@@ -988,37 +1133,42 @@ function renderRoadmap(sub){
 
 async function renderLog(){
   const {h,n}=totals();
-  const byWeek=WEEKS.map(w=>{const ss=S.sessions.filter(s=>s.week===w.n);return{w,n:ss.length,h:ss.reduce((a,s)=>a+(+s.hours||0),0)}}).filter(x=>x.n);
+  const byWeek=WEEKS.map(w=>{const ss=S.sessions.filter(x=>x.week===w.n);return{w,n:ss.length,h:ss.reduce((a,x)=>a+(+x.hours||0),0)}}).filter(x=>x.n);
   const rows=[...S.sessions].reverse();
   $("#main").innerHTML=`<div class="head">${construct}<h1>Log</h1><p class="lede num">${n} session${n===1?"":"s"}, ${hours(h)} hours so far.</p></div>
-   <h2 id="log-h">Log a session</h2>${logForm()}
+   <h2 id="log-h">${editId?"Edit a session":"Log a session"}</h2>${logForm()}
    <h2>Sessions</h2>
-   ${rows.length?`<div class="tbl-wrap"><table class="log"><thead><tr><th scope="col">Date</th><th scope="col">Week</th><th scope="col">Work</th><th scope="col">Hours</th><th scope="col">Biggest gap</th><th scope="col">Drawing</th><th scope="col"><span class="sr">Actions</span></th></tr></thead><tbody>
-    ${rows.map(s=>`<tr><td class="num" style="white-space:nowrap">${fmt(s.date,{day:"numeric",month:"short",year:"numeric"})}</td><td class="num">${s.week}</td><td>${esc(s.focus)}${s.tag?` <span class="pill${s.tag!=="baseline"?" red":""}">${esc(TAGS.find(x=>x[0]===s.tag)?.[1].split(" (")[0]||s.tag)}</span>`:""}</td><td class="num">${hours(s.hours)}</td><td class="note">${esc(s.note)||'<span class="muted">—</span>'}</td><td>${s.photo?`<button class="btn quiet" style="padding:0;min-height:0" data-view="${s.id}" aria-label="Open drawing from ${esc(fmt(s.date))}"><img class="thumb" data-photo="${s.photo}" alt=""></button>`:""}</td><td><button class="btn quiet danger" data-del="${s.id}" aria-label="Delete session from ${esc(fmt(s.date))}">${icon("i-x")}</button></td></tr>`).join("")}
-   </tbody></table></div>`:`<p class="empty-note" style="margin-top:6px">Nothing logged yet. Your first session will show up here.</p>`}
+   ${rows.length?`<ol class="entries">${rows.map(entryHTML).join("")}</ol>`:`<p class="empty-note" style="margin-top:6px">Nothing logged yet. Your first session will show up here.</p>`}
    ${byWeek.length?`<h2>Hours by week</h2><div class="tbl-wrap"><table class="log" style="min-width:0"><thead><tr><th scope="col">Week</th><th scope="col">Sessions</th><th scope="col">Hours</th><th scope="col">Target</th></tr></thead><tbody>${byWeek.map(x=>`<tr><td>Week ${x.w.n}: ${esc(x.w.title)}</td><td class="num">${x.n}</td><td class="num">${hours(x.h)}</td><td class="num">23</td></tr>`).join("")}</tbody></table></div>`:""}
    <h2>Plan and backup</h2>
    <div class="settings">
-    <form class="panel" id="startform2"><h3>Start date</h3><p>Day 1 of the plan. Changing it moves which week counts as now.</p><div class="row-btns"><input type="date" name="start" value="${S.start||today()}" style="max-width:220px"><button class="btn" type="submit">Save date</button></div></form>
+    <div class="panel"><h3>Start date</h3><p>Day 1 of the plan is ${S.start?fmt(S.start,{weekday:"long",day:"numeric",month:"long"}):"not set"}. Changing it moves which week counts as now.</p>
+     <form class="row-btns" id="startform2"><input type="date" name="start" value="${S.start||today()}" style="max-width:220px" aria-label="Start date"><button class="btn" type="submit">Save date</button></form>
+     <p style="margin-top:18px">Fell behind? Restart from today. Your logged sessions and drawings stay; the ticked tasks are cleared.</p>
+     <button class="btn" type="button" id="restart">Restart from today</button></div>
     <div class="panel"><h3>Backup</h3><p>Everything lives in this browser. Clearing Safari's website data erases it, so export a backup file every week or so.</p><div class="row-btns"><button class="btn" id="exp" type="button">${icon("i-down")}Export backup</button><label class="btn" for="imp">${icon("i-up")}Import backup</label><input class="sr" id="imp" type="file" accept="application/json,.json"></div></div>
    </div>`;
   bindLogForm(()=>{renderLog();renderRail("log")});
-  document.querySelectorAll("img[data-photo]").forEach(async im=>{const u=await photoURL(im.dataset.photo);if(u)im.src=u});
-  $("#startform2").addEventListener("submit",e=>{e.preventDefault();const v=new FormData(e.target).get("start");if(!v)return;S.start=v;S.sessions.forEach(s=>s.week=weekOf(s.date));save();renderLog();renderRail("log");say("Start date saved.")});
+  fillPhotos();
+  $("#startform2").addEventListener("submit",e=>{e.preventDefault();const v=new FormData(e.target).get("start");if(!v)return;S.start=v;S.sessions.forEach(x=>x.week=weekOf(x.date));save();renderLog();renderRail("log");say("Start date saved.")});
+  const rb=$("#restart");rb.addEventListener("click",()=>{
+    if(!rb.classList.contains("armed")){rb.classList.add("armed");rb.textContent="Tap again to restart from today";clearTimeout(rb.t);rb.t=setTimeout(()=>{rb.classList.remove("armed");rb.textContent="Restart from today"},4000);return}
+    S.start=today();S.done={};S.days={};S.sessions.forEach(x=>x.week=weekOf(x.date));save();location.hash="#today";route()});
   $("#exp").addEventListener("click",exportData);
   $("#imp").addEventListener("change",importData);
 }
 
 async function renderGallery(){
-  const ph=S.sessions.filter(s=>s.photo);
+  const ph=S.sessions.flatMap(x=>shotsOf(x).map((p,i)=>({s:x,p,i})));
   if(!ph.length){$("#main").innerHTML=`<div class="head">${construct}<h1>Gallery</h1><p class="lede">Every drawing you attach to a log entry lands here, grouped by week. Tag your first one as Baseline so you can compare against it.</p></div><p style="margin-top:28px"><a class="btn primary" href="#log">Log a session with a drawing</a></p>`;return}
-  const base=ph.find(s=>s.tag==="baseline")||ph[0],latest=ph[ph.length-1];
-  const weeks=[...new Set(ph.map(s=>s.week))].sort((a,b)=>b-a);
+  const base=ph.find(x=>x.s.tag==="baseline")||ph[0],latest=ph[ph.length-1];
+  const weeks=[...new Set(ph.map(x=>x.s.week))].sort((a,b)=>b-a);
+  const lbl=x=>esc(x.s.title||partsOf(x.s).join(", "));
   $("#main").innerHTML=`<div class="head">${construct}<h1>Gallery</h1><p class="lede num">${ph.length} drawing${ph.length===1?"":"s"}. Day 1 on the left, your latest on the right.</p></div>
-   <div class="compare"><figure class="frame tile"><button type="button" data-view="${base.id}"><div class="pic has"><img data-photo="${base.photo}" alt="Baseline drawing"></div></button><figcaption>Day-1 baseline<small class="num">${fmt(base.date)} · week ${base.week}</small></figcaption></figure>
-    <figure class="frame tile"><button type="button" data-view="${latest.id}"><div class="pic has"><img data-photo="${latest.photo}" alt="Latest drawing"></div></button><figcaption>Latest<small class="num">${fmt(latest.date)} · week ${latest.week}</small></figcaption></figure></div>
-   ${weeks.map(n=>`<section class="gal-week"><h3>Week ${n} <span>${esc(WEEKS[n-1].title)}</span></h3><div class="grid">${ph.filter(s=>s.week===n).map(s=>`<figure class="tile"><button type="button" data-view="${s.id}" aria-label="Open drawing from ${esc(fmt(s.date))}"><img data-photo="${s.photo}" alt=""></button><figcaption class="num">${fmt(s.date)} · ${esc(s.focus)}${s.tag?` · ${esc(TAGS.find(x=>x[0]===s.tag)?.[1].split(" (")[0])}`:""}</figcaption></figure>`).join("")}</div></section>`).join("")}`;
-  document.querySelectorAll("img[data-photo]").forEach(async im=>{const u=await photoURL(im.dataset.photo);if(u)im.src=u});
+   <div class="compare"><figure class="frame tile"><button type="button" data-view="${base.s.id}:${base.i}"><div class="pic has"><img data-photo="${base.p}" alt="Baseline drawing"></div></button><figcaption>Day-1 baseline<small class="num">${fmt(base.s.date)} · week ${base.s.week}</small></figcaption></figure>
+    <figure class="frame tile"><button type="button" data-view="${latest.s.id}:${latest.i}"><div class="pic has"><img data-photo="${latest.p}" alt="Latest drawing"></div></button><figcaption>Latest<small class="num">${fmt(latest.s.date)} · week ${latest.s.week}</small></figcaption></figure></div>
+   ${weeks.map(n=>`<section class="gal-week"><h3>Week ${n} <span>${esc(WEEKS[n-1].title)}</span></h3><div class="grid">${ph.filter(x=>x.s.week===n).map(x=>`<figure class="tile"><button type="button" data-view="${x.s.id}:${x.i}" aria-label="Open drawing from ${esc(fmt(x.s.date))}"><img data-photo="${x.p}" alt=""></button><figcaption class="num">${fmt(x.s.date)} · ${lbl(x)}${x.s.tag?` · ${esc(TAGS.find(t=>t[0]===x.s.tag)?.[1].split(" (")[0])}`:""}</figcaption></figure>`).join("")}</div></section>`).join("")}`;
+  fillPhotos();
 }
 
 let libCat="all",libQ="";
@@ -1042,7 +1192,7 @@ function drawLib(){
 /* ---------- backup ---------- */
 async function exportData(){
   const photos={};
-  for(const s of S.sessions){if(!s.photo)continue;try{const b=await DB.get(s.photo);if(b)photos[s.photo]=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(b)})}catch(e){}}
+  for(const p of S.sessions.flatMap(shotsOf)){try{const b=await DB.get(p);if(b)photos[p]=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(b)})}catch(e){}}
   const blob=new Blob([JSON.stringify({app:"inked",v:1,exported:new Date().toISOString(),state:S,photos})],{type:"application/json"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`inked-backup-${today()}.json`;document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),4000);
@@ -1059,15 +1209,21 @@ async function importData(e){
 /* ---------- viewer + global events ---------- */
 document.addEventListener("click",async e=>{
   const v=e.target.closest("[data-view]");
-  if(v){const s=S.sessions.find(x=>x.id===v.dataset.view);if(!s)return;const u=await photoURL(s.photo);if(!u)return;$("#viewer-img").innerHTML=`<img src="${u}" alt="Drawing from ${esc(fmt(s.date,{day:"numeric",month:"long"}))}">`;$("#viewer-cap").textContent=`${fmt(s.date,{weekday:"short",day:"numeric",month:"long"})} · week ${s.week} · ${s.focus}${s.note?" · "+s.note:""}`;$("#viewer").showModal();return}
+  if(v){const[sid,ix]=v.dataset.view.split(":");const s=S.sessions.find(x=>x.id===sid);if(!s)return;const u=await photoURL(shotsOf(s)[+ix||0]);if(!u)return;$("#viewer-img").innerHTML=`<img src="${u}" alt="Drawing from ${esc(fmt(s.date,{day:"numeric",month:"long"}))}">`;$("#viewer-cap").textContent=`${fmt(s.date,{weekday:"short",day:"numeric",month:"long"})} · week ${s.week} · ${s.title||partsOf(s).join(", ")}${s.note?" · "+s.note:""}`;$("#viewer").showModal();return}
   const d=e.target.closest("[data-del]");
-  if(d){const s=S.sessions.find(x=>x.id===d.dataset.del);if(!s)return;if(!confirm(`Delete the ${fmt(s.date)} session (${hours(s.hours)} h)? This can't be undone.`))return;S.sessions=S.sessions.filter(x=>x!==s);if(s.photo){DB.del(s.photo).catch(()=>{});urlCache.delete(s.photo)}save();route();return}
+  if(d){const s=S.sessions.find(x=>x.id===d.dataset.del);if(!s)return;if(!confirm(`Delete the ${fmt(s.date)} session (${hours(s.hours)} h)? This can't be undone.`))return;S.sessions=S.sessions.filter(x=>x!==s);shotsOf(s).forEach(p=>{DB.del(p).catch(()=>{});urlCache.delete(p)});if(editId===s.id)editId=null;save();route();return}
+  const ed=e.target.closest("[data-edit]");
+  if(ed){editId=ed.dataset.edit;if(currentView()!=="log"){location.hash="#log";return}renderLog();$("#log-h").scrollIntoView({block:"start"});return}
+  const j=e.target.closest("[data-jump]");
+  if(j){const el=document.getElementById(j.dataset.jump);if(el)el.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});return}
 });
 document.addEventListener("change",e=>{
-  const t=e.target;if(!t.matches("[data-task]"))return;
+  const t=e.target;
+  if(t.matches("[data-goal]")){const d=today();(S.days[d]=S.days[d]||{})[t.dataset.goal]=t.checked;save();const[a,b]=dayCount(d);const m=document.getElementById("goal-count");if(m)m.textContent=`${a} of ${b}`;return}
+  if(!t.matches("[data-task]"))return;
   if(t.checked)S.done[t.dataset.task]=true;else delete S.done[t.dataset.task];save();
   renderRail(currentView());
-  if(currentView()==="today"){const n=curWeek(),[d,tt]=weekDone(n);const m=document.getElementById("inked-count");if(m)m.textContent=`${d} of ${tt} tasks inked`}
+  if(currentView()==="today"){const n=curWeek(),[d,tt]=weekDone(n);const m=document.getElementById("inked-count");if(m)m.textContent=`${d} of ${tt}`}
 });
 $("#viewer-close").addEventListener("click",()=>$("#viewer").close());
 $("#viewer").addEventListener("click",e=>{if(e.target.id==="viewer")$("#viewer").close()});
@@ -1076,6 +1232,7 @@ $("#viewer").addEventListener("click",e=>{if(e.target.id==="viewer")$("#viewer")
 function currentView(){return(location.hash.slice(1).split("/")[0])||"today"}
 function route(){
   const [view,sub]=location.hash.slice(1).split("/");const v=VIEWS.some(x=>x[0]===view)?view:"today";
+  if(v!=="log")editId=null;
   renderRail(v);
   const page=$("#page");page.classList.toggle("solo",v!=="today");$("#margin").hidden=v!=="today";
   ({today:renderToday,roadmap:()=>renderRoadmap(sub),log:renderLog,gallery:renderGallery,library:renderLibrary,sheets:()=>renderSheets(sub)})[v]();
