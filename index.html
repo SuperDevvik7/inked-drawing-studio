@@ -851,9 +851,13 @@ function numCell(P,c,n){P.text(String(n),c.x+14,c.y+34,{size:22})}
 const SHEETS2=[
  {id:"boxes",t:"Box challenge page",wk:[1,2,3,4],warm:false,daily:true,tag:"Weeks 1–4 · 250 boxes",
   why:"Fifteen numbered frames a page, the way artformity ran the 250 box challenge: one box per frame, every edge extended to check it.",
-  how:"One box per frame in 2-point perspective. Ghost each line first, then extend every edge thinly to check it converges.",
+  how:"Blue is done for you: the eye level and the nearest edge (frames 1–6 add guide lines). Draw the rest of the box, then extend every edge.",
   draw(P,rnd){grid(5,3,{gx:26,gy:22}).forEach((c,i)=>{if(i===0){refCell(P,c,"Example: every edge extended");P.clip(c.x,c.y,c.w,c.h,()=>{const H=c.y+c.h*.3,L=c.x+12,R=c.x+c.w-12;horizon(P,c.x+6,c.x+c.w-6,H,L,R,false);box2(P,{x0:c.cx-c.w*.03,yt:c.y+c.h*.5,yb:c.y+c.h*.74,H,L,R,wl:c.w*.12,wr:c.w*.14},{ext:2,weight:true,lw:3.4})})}
-    else{turnCell(P,c,"");numCell(P,c,i);const t=rnd();P.text(t<.33?"Below your eye: see the top":t<.66?"At eye level":"Above your eye: see the bottom",c.x+c.w-14,c.y+c.h-14,{size:20,align:"right"})}});
+    else{turnCell(P,c,"");numCell(P,c,i);const t=rnd(),k=t<.33?0:t<.66?1:2,f=[[.26,.5,.8],[.5,.3,.7],[.76,.2,.5]][k],H=c.y+c.h*f[0],yt=c.y+c.h*f[1],yb=c.y+c.h*f[2],x0=c.cx+(rnd()-.5)*c.w*.24,L=c.cx-c.w*(1.15+rnd()*.6),R=c.cx+c.w*(1.15+rnd()*.6),guided=i<=6;
+     P.clip(c.x+2,c.y+2,c.w-4,c.h-4,()=>{P.line(c.x,H,c.x+c.w,H,BL,2.4);if(guided)[yt,yb].forEach(y=>{P.line(x0,y,L,H,BL,2,[10,9]);P.line(x0,y,R,H,BL,2,[10,9])});P.line(x0,yt,x0,yb,BL,5)});
+     if(!guided){P.poly([[c.x+34,H-11],[c.x+16,H],[c.x+34,H+11]],BL,2.6);P.poly([[c.x+c.w-34,H-11],[c.x+c.w-16,H],[c.x+c.w-34,H+11]],BL,2.6)}
+     P.text("eye level",c.x+(guided?14:44),H-12,{size:18,c:"#2F8AB4"});
+     P.text(["Below your eye: see the top","At eye level","Above your eye: see the bottom"][k],c.x+c.w-14,c.y+c.h-14,{size:20,align:"right"})}});
    P.text("Boxes so far:  ______ / 250",SW-MX,BOT+60,{size:26,align:"right",c:INKC,weight:600})}},
  {id:"rotbox",t:"Box rotation grid",wk:[2,9],tag:"Weeks 2, 9",
   why:"One box turned step by step around each axis, the rotation chart artformity drew for boxes and heads.",
@@ -1519,7 +1523,7 @@ function box2(P,o,{c=INKC,lw=4,ext=0,extC=BL,hidden=true,weight=false}={}){
 function horizon(P,x0,x1,H,L,R,label=true){P.line(x0,H,x1,H,BL,2.4);[L,R].forEach(v=>{if(v>=x0-2&&v<=x1+2){P.dot(v,H,9,BL)}});if(label)P.text("horizon (your eye level)",x0+12,H-14,{size:20,c:"#2F8AB4"})}
 /* how-to text for every sheet */
 const GUIDE={
- boxes:{steps:["Read the frame's label: it says whether the box sits below your eye (you see its top), level with your eye, or above it (you see its bottom).","Imagine a horizon line across the frame and two vanishing points far outside it, one on each side. Page 2 shows where they are.","Draw the box's nearest vertical edge first. Ghost every line 3 times in the air, then commit in one stroke from the shoulder.","From the top and bottom of that edge, draw edges toward each vanishing point, then the two side verticals. The back edges cross each other to find the far corner.","Extend every edge with a thin line (another colour) until it runs off the frame. Lines heading to the same side should meet far away. If they spread apart, that's what to fix on the next box.","Go over the outside edges again to make them thicker, then write your new total at the bottom."],
+ boxes:{steps:["Every frame already has two things in blue: the horizon (your eye level) and the box's nearest vertical edge. The label says where the box sits.","Frames 1–6 also have dashed guide lines running from the ends of that edge toward the two far points. Draw the top and bottom edges of each side along them.","Decide how wide each side is and draw the two side edges, straight up and down.","Draw the back edges: from each side's corner toward the opposite far point. Where they cross is the far corner.","Frames 7–14 have no guide lines. Aim at the small arrows on the horizon: the far points are out past them. Ghost each line 3 times, then commit in one stroke.","Extend every edge thinly to check it heads to a far point, go over the outside edges to make them thicker, and add to your total."],
   miss:["Back edges that spread apart, so the far side looks bigger than the near side.","Vertical edges that lean. In 2-point perspective they stay straight up and down.","Fixing a line by drawing over it. Leave the mistake; the next box is the fix."],
   done:"All 14 frames have a box with its edges extended, and the tally at the bottom is updated. Don't erase anything.",time:"About 20 minutes for 10 boxes."},
  rotbox:{steps:["The shaded row is one box turning step by step around one axis.","In the blank below each, draw the same box at that turn, starting from the same centre.","Keep the box the same size every step: only the angle changes.","Draw the hidden back edges lightly so you see the whole box.","Check that the row looks like one box turning, not seven different boxes."],miss:["The box changing size or shape between steps.","Turning the wrong way halfway along the row."],done:"Every blank in your row has a box.",time:"About 35 minutes for one row; 5 minutes as a warm-up."},
@@ -1552,17 +1556,19 @@ const GUIDE={
 };
 /* box challenge: the step-by-step diagram and the reference page */
 function boxSteps(P,{x,y,w,h}){
-  const cells=grid(3,2,{x0:x,y0:y,x1:x+w,y1:y+h,gx:24,gy:24}),T=["1. Horizon and two far points","2. The nearest vertical edge","3. Edges toward both points","4. The two side edges","5. Back edges cross: far corner","6. Extend to check, then weight"];
-  cells.forEach((c,i)=>{refCell(P,c,"");P.text(T[i],c.x+16,c.y+40,{size:24,weight:650,c:INKC});
+  const cells=grid(3,2,{x0:x,y0:y,x1:x+w,y1:y+h,gx:24,gy:24}),T=["1. Given: eye level and near edge","2. Given in frames 1–6: guide lines","3. You: top and bottom edges","4. You: the two side edges","5. You: back edges cross","6. You: extend to check, add weight"];
+  cells.forEach((c,i)=>{refCell(P,c,"");P.text(T[i],c.x+16,c.y+40,{size:24,weight:650,c:i<2?"#14709B":INKC});
     const H=c.y+c.h*.36,L=c.x+18,R=c.x+c.w-18,o={x0:c.cx-c.w*.03,yt:c.y+c.h*.56,yb:c.y+c.h*.8,H,L,R,wl:c.w*.11,wr:c.w*.13},p=box2pts(o),ln=(a,b,col=INKC,wd=4,d)=>P.line(a[0],a[1],b[0],b[1],col,wd,d);
     horizon(P,c.x+10,c.x+c.w-10,H,L,R,false);
-    if(i>=1)ln(p.NT,p.NB);
-    if(i===2){[p.NT,p.NB].forEach(q=>{ln(q,p.VL,BL,2.2,[10,9]);ln(q,p.VR,BL,2.2,[10,9])});ln(p.NT,p.LT);ln(p.NT,p.RT);ln(p.NB,p.LB);ln(p.NB,p.RB)}
-    if(i===3){ln(p.NT,p.LT);ln(p.NT,p.RT);ln(p.NB,p.LB);ln(p.NB,p.RB);ln(p.LT,p.LB);ln(p.RT,p.RB);[p.LT,p.RT].forEach((q,k)=>ln(q,k?p.VL:p.VR,BL,2.2,[10,9]))}
-    if(i===4){ln(p.NT,p.LT);ln(p.NT,p.RT);ln(p.NB,p.LB);ln(p.NB,p.RB);ln(p.LT,p.LB);ln(p.RT,p.RB);ln(p.LT,p.FT);ln(p.RT,p.FT);P.dot(p.FT[0],p.FT[1],8,"#B8342B");ln(p.LB,p.FB,BLH,2.2,[5,10]);ln(p.RB,p.FB,BLH,2.2,[5,10]);ln(p.FT,p.FB,BLH,2.2,[5,10])}
+    ln(p.NT,p.NB,i>=5?INKC:BL,5);
+    if(i>=1&&i<=4)[p.NT,p.NB].forEach(q=>{ln(q,p.VL,BL,2,[10,9]);ln(q,p.VR,BL,2,[10,9])});
+    if(i>=2&&i<=4){ln(p.NT,p.LT);ln(p.NT,p.RT);ln(p.NB,p.LB);ln(p.NB,p.RB)}
+    if(i>=3&&i<=4){ln(p.LT,p.LB);ln(p.RT,p.RB)}
+    if(i===4){ln(p.LT,p.VR,BL,2,[4,8]);ln(p.RT,p.VL,BL,2,[4,8]);ln(p.LT,p.FT);ln(p.RT,p.FT);P.dot(p.FT[0],p.FT[1],8,"#B8342B")}
     if(i===5)box2(P,o,{ext:2.2,weight:true});
     if(i===0)P.text("far point",L+14,H+34,{size:20,c:"#2F8AB4"}),P.text("far point",R-14,H+34,{size:20,c:"#2F8AB4",align:"right"});
-  })}
+  });
+  P.text("Blue = already on your page.  Black = what you draw.",x,y+h+4,{size:24,weight:650,c:"#14709B"})}
 function boxRefs(P){
   const x0=MX,x1=SW-MX,y0=TOP,yM=TOP+1000,H=y0+470,L=x0+10,R=x1-10;
   P.fill(x0,y0,x1-x0,yM-y0,TINT);P.text("One horizon, two vanishing points: every box on this page shares them. Follow any thin line and it ends at a blue dot.",x0+20,y0+44,{size:26,weight:650,c:INKC});
